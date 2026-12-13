@@ -6,7 +6,7 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace=nanre-sei-website",
-    "build": "npm run build --workspace=nanre-sei-website",
+    "build": "npm run build --workspace=nanre-sei-website && node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('nanre-sei-website/dist','dist',{recursive:true});\"",
     "preview": "npm run preview --workspace=nanre-sei-website",
     "start": "npm run preview --workspace=nanre-sei-website",
     "lint": "npm run lint --workspace=nanre-sei-website"
