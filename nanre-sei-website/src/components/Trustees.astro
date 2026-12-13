@@ -6,7 +6,7 @@ const { trustees, registrationNo } = siteConfig;
 
 <section id="trustees" class="trustees ground-surface section-band" aria-labelledby="trustees-heading">
   <div class="wrap">
-    <header class="sec-head--row">
+    <header class="sec-head--row" data-reveal>
       <div class="sec-head-copy">
         <span class="t-label">
           <span class="lang-ta">அறக்கட்டளை நிர்வாகம்</span>
@@ -23,9 +23,9 @@ const { trustees, registrationNo } = siteConfig;
       </p>
     </header>
 
-    <div class="trustees-grid">
+    <div class="trustees-grid" data-reveal-stagger>
       {trustees.map((t, idx) => (
-        <article class="trustee-row">
+        <article class="trustee-row" data-reveal>
           <div class="trustee-monogram" aria-hidden="true">
             <span class="lang-ta">{t.initials.ta}</span>
             <span class="lang-en">{t.initials.en}</span>

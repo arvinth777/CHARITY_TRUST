@@ -7,7 +7,7 @@ const INITIAL_VISIBLE = 9;
 
 <section id="gallery" class="gallery ground-surface section-band" aria-labelledby="gallery-heading">
   <div class="wrap">
-    <header class="sec-head--row">
+    <header class="sec-head--row" data-reveal>
       <div class="sec-head-copy">
         <span class="t-label">
           <span class="lang-ta">களக் காட்சிகள்</span>
@@ -50,7 +50,7 @@ const INITIAL_VISIBLE = 9;
     </header>
 
     <!-- Tight Photo Wall (Unobstructed Thumbnails; Captions Inside Lightbox) -->
-    <div id="gallery-photo-content" role="tabpanel" aria-labelledby="tab-photo">
+    <div id="gallery-photo-content" role="tabpanel" aria-labelledby="tab-photo" data-reveal>
       <div class="gallery-grid" id="gallery-grid" data-initial={INITIAL_VISIBLE}>
         {gallery.map((item, i) => (
           <button

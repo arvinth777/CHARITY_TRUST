@@ -9,22 +9,22 @@ const { hero, impact } = siteConfig;
     <!-- Top-Aligned Split (Dealt: split — Text Left, Unobstructed Photograph Right) -->
     <div class="hero-split">
       <div class="hero-copy">
-        <p class="t-label hero-notice">
+        <p class="t-label hero-notice hero-enter hero-enter-1">
           <span class="lang-ta">{hero.eyebrow.ta}</span>
           <span class="lang-en">{hero.eyebrow.en}</span>
         </p>
 
-        <h1 id="hero-heading" class="t-h1 hero-title">
+        <h1 id="hero-heading" class="t-h1 hero-title hero-enter hero-enter-2">
           <span class="lang-ta">{hero.headline.ta}</span>
           <span class="lang-en">{hero.headline.en}</span>
         </h1>
 
-        <p class="t-lead hero-lead">
+        <p class="t-lead hero-lead hero-enter hero-enter-3">
           <span class="lang-ta">{hero.subtitle.ta}</span>
           <span class="lang-en">{hero.subtitle.en}</span>
         </p>
 
-        <div class="hero-actions">
+        <div class="hero-actions hero-enter hero-enter-4">
           <a href="#donate" class="btn btn--primary" id="hero-donate-cta">
             <span class="lang-ta">{hero.primaryCta.ta}</span>
             <span class="lang-en">{hero.primaryCta.en}</span>
@@ -38,7 +38,7 @@ const { hero, impact } = siteConfig;
       </div>
 
       <!-- Clean Full-Bleed-to-Frame Photograph (No Caption Under Image — House Rule 1) -->
-      <div class="hero-media">
+      <div class="hero-media hero-enter hero-enter-media">
         <img
           src={hero.photo}
           alt={hero.photoCaption.en}
@@ -50,20 +50,88 @@ const { hero, impact } = siteConfig;
       </div>
     </div>
 
-    <!-- Merged Impact Proof Row (No Separate Skinny Stat Strip — Taste Skill §1) -->
-    <dl class="hero-metrics" aria-label="Key trust impact">
-      {impact.map((stat) => (
-        <div class="metric-item">
+    <!-- Merged Impact Proof Row with Dynamic Count-Up Numbers -->
+    <dl class="hero-metrics" id="hero-metrics" aria-label="Key trust impact">
+      {impact.map((stat, idx) => (
+        <div class="metric-item hero-enter" style={`animation-delay: ${260 + idx * 70}ms`}>
           <dt class="metric-label">
             <span class="lang-ta">{stat.label.ta}</span>
             <span class="lang-en">{stat.label.en}</span>
           </dt>
-          <dd class="metric-num t-mono">{stat.number}</dd>
+          <dd class="metric-num t-mono" data-count-target={stat.number}>{stat.number}</dd>
         </div>
       ))}
     </dl>
   </div>
 </section>
+
+<script>
+  const metricsWrap = document.getElementById('hero-metrics');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animateMetric(el: HTMLElement, delayMs: number) {
+    const rawTarget = el.dataset.countTarget || el.textContent || '';
+    const numericTarget = parseInt(rawTarget.replace(/\D/g, ''), 10);
+    const suffix = rawTarget.replace(/[0-9]/g, '');
+
+    if (!Number.isFinite(numericTarget) || prefersReduced) {
+      el.textContent = rawTarget;
+      el.dataset.counted = 'true';
+      return;
+    }
+
+    el.textContent = `0${suffix}`;
+
+    window.setTimeout(() => {
+      const duration = 1100;
+      const start = performance.now();
+
+      function tick(now: number) {
+        const progress = Math.max(0, Math.min((now - start) / duration, 1));
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(eased * numericTarget);
+        el.textContent = `${current}${suffix}`;
+
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          el.textContent = rawTarget;
+          el.dataset.counted = 'true';
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }, delayMs);
+  }
+
+  if (metricsWrap) {
+    const counters = Array.from(metricsWrap.querySelectorAll<HTMLElement>('[data-count-target]'));
+    let started = false;
+
+    const triggerAll = () => {
+      if (started) return;
+      started = true;
+      counters.forEach((el, idx) => animateMetric(el, idx * 90));
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              triggerAll();
+              io.disconnect();
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      io.observe(metricsWrap);
+    } else {
+      triggerAll();
+    }
+  }
+</script>
 
 <style>
   .hero {

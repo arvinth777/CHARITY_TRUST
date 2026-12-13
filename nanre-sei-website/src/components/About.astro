@@ -6,9 +6,9 @@ const { about, registrationNo } = siteConfig;
 
 <section id="about" class="about ground-surface section-band" aria-labelledby="about-heading">
   <div class="wrap">
-    <div class="about-grid">
+    <div class="about-grid" data-reveal-stagger>
       <!-- Left Column: Story, Pull Statement, Mission & Vision (Text Always Left) -->
-      <div class="about-copy">
+      <div class="about-copy" data-reveal>
         <span class="t-label">
           <span class="lang-ta">{about.eyebrow.ta}</span>
           <span class="lang-en">{about.eyebrow.en}</span>
@@ -73,7 +73,7 @@ const { about, registrationNo } = siteConfig;
       </div>
 
       <!-- Right Column: Unobstructed Documentary Photograph + Institutional Facts -->
-      <div class="about-aside">
+      <div class="about-aside" data-reveal>
         <div class="about-media">
           <img
             src={about.welcomePhoto}

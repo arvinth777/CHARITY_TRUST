@@ -40,7 +40,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
   data-contact-whatsapp={contact.whatsapp}
 >
   <div class="wrap">
-    <header class="sec-head donation-header">
+    <header class="sec-head donation-header" data-reveal>
       <div class="t-label donation-meta">
         <span class="lang-ta">கல்விக்கான நன்கொடை</span>
         <span class="lang-en">Direct Student Support</span>
@@ -64,9 +64,9 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
       </p>
     </header>
 
-    <div class="donation-grid">
+    <div class="donation-grid" data-reveal-stagger>
       <!-- Left Column: Giving Tiers & Custom Contribution -->
-      <div class="tiers-column">
+      <div class="tiers-column" data-reveal>
         <div class="tiers-toolbar">
           <div class="tiers-label-group">
             <h3 class="t-h3 column-heading">
@@ -203,7 +203,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
       </div>
 
       <!-- Right Column: Deep Slate Payment Desk -->
-      <aside class="payment-desk" aria-label="Payment instructions">
+      <aside class="payment-desk" aria-label="Payment instructions" data-reveal>
         <div class="payment-desk-header">
           <h3 class="desk-heading">
             <span class="lang-ta">பணம் செலுத்தும் வழிமுறைகள்</span>
@@ -485,13 +485,55 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
         'ஒரு மாணவர் தொகுதிக்கு ஒரு மாத இலவச மாலைப் பயிற்சி மற்றும் கற்றல் பொருட்கள்.',
     };
 
+    let displayedAmount = state.amount;
+    let amountRafId: number | null = null;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function animateAmountElements(targetAmount: number) {
+      if (amountRafId !== null) {
+        cancelAnimationFrame(amountRafId);
+        amountRafId = null;
+      }
+
+      if (prefersReducedMotion || displayedAmount === targetAmount) {
+        displayedAmount = targetAmount;
+        const formatted = formatINR(targetAmount);
+        if (summaryAmountEl) summaryAmountEl.textContent = formatted;
+        if (paymentAmountEl) paymentAmountEl.textContent = formatted;
+        return;
+      }
+
+      const fromAmount = displayedAmount;
+      const duration = 260;
+      const start = performance.now();
+
+      function frame(now: number) {
+        const progress = Math.max(0, Math.min((now - start) / duration, 1));
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(fromAmount + (targetAmount - fromAmount) * eased);
+        const formatted = formatINR(current);
+        if (summaryAmountEl) summaryAmountEl.textContent = formatted;
+        if (paymentAmountEl) paymentAmountEl.textContent = formatted;
+
+        if (progress < 1) {
+          amountRafId = requestAnimationFrame(frame);
+        } else {
+          displayedAmount = targetAmount;
+          const finalFormatted = formatINR(targetAmount);
+          if (summaryAmountEl) summaryAmountEl.textContent = finalFormatted;
+          if (paymentAmountEl) paymentAmountEl.textContent = finalFormatted;
+          amountRafId = null;
+        }
+      }
+
+      amountRafId = requestAnimationFrame(frame);
+    }
+
     function syncUI() {
-      const formatted = formatINR(state.amount);
       const freqEn = state.frequency === 'monthly' ? 'Monthly' : 'One-Time';
       const freqTa = state.frequency === 'monthly' ? 'மாதாந்திரம்' : 'ஒருமுறை';
 
-      if (summaryAmountEl) summaryAmountEl.textContent = formatted;
-      if (paymentAmountEl) paymentAmountEl.textContent = formatted;
+      animateAmountElements(state.amount);
 
       if (summaryFreqEl) {
         const enSpan = summaryFreqEl.querySelector('.lang-en');

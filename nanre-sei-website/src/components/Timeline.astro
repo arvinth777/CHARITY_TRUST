@@ -20,7 +20,7 @@ const activeCategories = Object.entries(categoryLabels).filter(
 
 <section id="timeline" class="timeline ground-main section-band" aria-labelledby="timeline-heading">
   <div class="wrap">
-    <header class="sec-head--row">
+    <header class="sec-head--row" data-reveal>
       <div class="sec-head-copy">
         <span class="t-label">
           <span class="lang-ta">எங்கள் பயணம்</span>
@@ -49,10 +49,16 @@ const activeCategories = Object.entries(categoryLabels).filter(
       </div>
     </header>
 
-    <!-- Chronological Ledger -->
+    <!-- Chronological Ledger with Live Scroll Progress Rail -->
     <div class="timeline-list" id="timeline-track">
+      <div class="timeline-rail" aria-hidden="true">
+        <div class="timeline-rail-fill" id="timeline-rail-fill"></div>
+      </div>
+
       {timeline.map((entry) => (
-        <article class="timeline-row" data-category={entry.category} id={`year-${entry.year}`}>
+        <article class="timeline-row" data-category={entry.category} id={`year-${entry.year}`} data-reveal>
+          <span class="timeline-node" aria-hidden="true"></span>
+
           <div class="timeline-year-col">
             <span class="timeline-year">{entry.year}</span>
             <span class="timeline-cat">
@@ -94,7 +100,7 @@ const activeCategories = Object.entries(categoryLabels).filter(
     </div>
 
     <!-- Coimbatore Interactive Field Atlas -->
-    <div class="atlas-block">
+    <div class="atlas-block" data-reveal>
       <div class="sec-head--row atlas-head">
         <div class="sec-head-copy">
           <span class="t-label">
@@ -152,6 +158,60 @@ const activeCategories = Object.entries(categoryLabels).filter(
 <script>
   const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
   const entries = Array.from(document.querySelectorAll<HTMLElement>('.timeline-row'));
+  const trackEl = document.getElementById('timeline-track');
+  const railFill = document.getElementById('timeline-rail-fill');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let timelineRafPending = false;
+
+  function updateTimelineScroll() {
+    timelineRafPending = false;
+    if (!trackEl || !railFill) return;
+
+    const visibleRows = entries.filter((row) => !row.hidden);
+    if (visibleRows.length === 0) {
+      railFill.style.transform = 'scaleY(0)';
+      return;
+    }
+
+    if (prefersReducedMotion) {
+      railFill.style.transform = 'scaleY(1)';
+      visibleRows.forEach((row) => row.classList.add('is-reached'));
+      return;
+    }
+
+    const trackRect = trackEl.getBoundingClientRect();
+    const focalY = window.innerHeight * 0.58;
+    const rawProgress = (focalY - trackRect.top) / Math.max(trackRect.height, 1);
+    const clampedProgress = Math.max(0, Math.min(rawProgress, 1));
+    railFill.style.transform = `scaleY(${clampedProgress.toFixed(4)})`;
+    trackEl.dataset.progress = clampedProgress.toFixed(2);
+
+    let activeRow: HTMLElement | null = null;
+    visibleRows.forEach((row) => {
+      const rowRect = row.getBoundingClientRect();
+      const nodeY = rowRect.top + 42;
+      const reached = nodeY <= focalY;
+      row.classList.toggle('is-reached', reached);
+      if (reached) {
+        activeRow = row;
+      }
+    });
+
+    visibleRows.forEach((row) => {
+      row.classList.toggle('is-current', row === activeRow);
+    });
+  }
+
+  function scheduleTimelineUpdate() {
+    if (timelineRafPending) return;
+    timelineRafPending = true;
+    requestAnimationFrame(updateTimelineScroll);
+  }
+
+  window.addEventListener('scroll', scheduleTimelineUpdate, { passive: true });
+  window.addEventListener('resize', scheduleTimelineUpdate, { passive: true });
+  updateTimelineScroll();
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -164,8 +224,14 @@ const activeCategories = Object.entries(categoryLabels).filter(
 
       entries.forEach((entry) => {
         const cat = entry.dataset.category;
-        entry.hidden = filter !== 'all' && cat !== filter;
+        const hide = filter !== 'all' && cat !== filter;
+        entry.hidden = hide;
+        if (!hide) {
+          entry.classList.add('is-revealed');
+        }
       });
+
+      scheduleTimelineUpdate();
     });
   });
 
@@ -284,12 +350,34 @@ const activeCategories = Object.entries(categoryLabels).filter(
     color: var(--p-action-ink);
   }
 
-  /* Chronological Rows */
+  /* Chronological Rows + Live Scroll Progress Rail */
   .timeline-list {
+    position: relative;
+    padding-left: 36px;
     border-top: 1px solid var(--line-strong);
   }
 
+  .timeline-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 7px;
+    width: 2px;
+    background: var(--line);
+    pointer-events: none;
+  }
+
+  .timeline-rail-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--p-accent);
+    transform-origin: top center;
+    transform: scaleY(0);
+    will-change: transform;
+  }
+
   .timeline-row {
+    position: relative;
     display: grid;
     grid-template-columns: 180px minmax(0, 1fr);
     gap: 36px;
@@ -299,6 +387,36 @@ const activeCategories = Object.entries(categoryLabels).filter(
 
   .timeline-row[hidden] {
     display: none;
+  }
+
+  .timeline-node {
+    position: absolute;
+    left: -34px;
+    top: 42px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--p-bg);
+    border: 2px solid var(--line-strong);
+    box-shadow: 0 0 0 3px var(--p-bg);
+    z-index: 2;
+    transition:
+      background-color 260ms var(--ease),
+      border-color 260ms var(--ease),
+      box-shadow 260ms var(--ease),
+      transform 260ms var(--ease);
+  }
+
+  .timeline-row.is-reached .timeline-node {
+    background: var(--p-accent);
+    border-color: var(--p-accent);
+  }
+
+  .timeline-row.is-current .timeline-node {
+    background: var(--p-accent);
+    border-color: var(--p-accent);
+    box-shadow: 0 0 0 5px rgba(44, 88, 119, 0.18);
+    transform: scale(1.18);
   }
 
   .timeline-year-col {
@@ -315,6 +433,15 @@ const activeCategories = Object.entries(categoryLabels).filter(
     line-height: 1;
     letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
+    transition: color 260ms var(--ease);
+  }
+
+  :global(html.js-motion) .timeline-row:not(.is-reached) .timeline-year {
+    color: var(--p-muted);
+  }
+
+  .timeline-row.is-current .timeline-year {
+    color: var(--p-accent);
   }
 
   .timeline-cat {
@@ -403,12 +530,14 @@ const activeCategories = Object.entries(categoryLabels).filter(
     border-left: 1px solid var(--line);
     display: flex;
     flex-direction: column;
-    max-height: 440px;
+    height: 440px;
     background: var(--p-card);
     min-width: 0;
+    overflow: hidden;
   }
 
   .atlas-index-header {
+    flex-shrink: 0;
     padding: 14px 18px;
     border-bottom: 1px solid var(--line);
     font-size: 13px;
@@ -418,21 +547,26 @@ const activeCategories = Object.entries(categoryLabels).filter(
   }
 
   .atlas-list {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
   }
 
   .atlas-item {
+    flex-shrink: 0;
+    width: 100%;
     text-align: left;
     border: none;
     border-bottom: 1px solid var(--line);
     background: transparent;
     padding: 14px 18px;
-    min-height: 48px;
+    min-height: 56px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 4px;
     transition: background-color var(--dur) var(--ease);
   }
@@ -441,7 +575,7 @@ const activeCategories = Object.entries(categoryLabels).filter(
     border-bottom: none;
   }
 
-  .atlas-item:hover {
+  .atlas-item:not(.is-active):hover {
     background: var(--p-bg);
   }
 
@@ -451,6 +585,7 @@ const activeCategories = Object.entries(categoryLabels).filter(
   }
 
   .atlas-item-top {
+    width: 100%;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -495,15 +630,24 @@ const activeCategories = Object.entries(categoryLabels).filter(
     .atlas-index {
       border-left: none;
       border-top: 1px solid var(--line);
-      max-height: 300px;
+      height: 320px;
     }
   }
 
   @media (max-width: 767px) {
+    .timeline-list {
+      padding-left: 28px;
+    }
+
     .timeline-row {
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;
       padding-block: 24px;
+    }
+
+    .timeline-node {
+      left: -26px;
+      top: 31px;
     }
 
     .timeline-year-col {
@@ -519,6 +663,17 @@ const activeCategories = Object.entries(categoryLabels).filter(
 
     .trust-map {
       height: 320px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timeline-rail-fill {
+      transform: scaleY(1);
+    }
+
+    .timeline-node,
+    .timeline-year {
+      transition: none;
     }
   }
 </style>

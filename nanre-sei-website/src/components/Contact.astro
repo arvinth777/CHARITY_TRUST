@@ -7,7 +7,7 @@ const { form } = contact;
 
 <section id="contact" class="contact ground-surface section-band" aria-labelledby="contact-heading">
   <div class="wrap">
-    <header class="sec-head">
+    <header class="sec-head" data-reveal>
       <span class="t-label">
         <span class="lang-ta">தொடர்பு கொள்ளுங்கள்</span>
         <span class="lang-en">Correspondence</span>
@@ -22,9 +22,9 @@ const { form } = contact;
       </p>
     </header>
 
-    <div class="contact-grid">
+    <div class="contact-grid" data-reveal-stagger>
       <!-- Left: Validated Contact Form -->
-      <div class="contact-card">
+      <div class="contact-card" data-reveal>
         <form class="contact-form" id="contact-form" novalidate>
           <div class="form-group">
             <label for="full-name">
@@ -165,7 +165,7 @@ const { form } = contact;
       </div>
 
       <!-- Right: Direct Correspondence Ledger -->
-      <aside class="contact-ledger" aria-label="Direct contact details">
+      <aside class="contact-ledger" aria-label="Direct contact details" data-reveal>
         <div class="info-item">
           <div class="info-label">
             <span class="lang-ta">மின்னஞ்சல்</span>

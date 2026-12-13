@@ -15,7 +15,7 @@ const icons: Record<string, string> = {
 
 <section id="work" class="work ground-main section-band" aria-labelledby="work-heading">
   <div class="wrap">
-    <header class="sec-head--row">
+    <header class="sec-head--row" data-reveal>
       <div class="sec-head-copy">
         <span class="t-label">
           <span class="lang-ta">எங்கள் பணிகள்</span>
@@ -32,9 +32,9 @@ const icons: Record<string, string> = {
       </p>
     </header>
 
-    <div class="work-grid">
+    <div class="work-grid" data-reveal-stagger>
       {workCategories.map((cat) => (
-        <article class="work-item">
+        <article class="work-item" data-reveal>
           <div class="work-item-top">
             <span class="work-index t-mono">{cat.index}</span>
             <span class="work-icon" set:html={icons[cat.icon] || icons.book} />
