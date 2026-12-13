@@ -3,133 +3,132 @@
 import { siteConfig } from '../config/site';
 const { workCategories } = siteConfig;
 
-// SVG icons map
 const icons: Record<string, string> = {
-  bicycle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="36" height="36"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/><polyline points="2.5 17.5 12 17.5 10 14"/></svg>`,
-  book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="36" height="36"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
-  school: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="36" height="36"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
-  tablet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="36" height="36"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`,
-  heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="36" height="36"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
-  trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="36" height="36"><polyline points="8 21 12 17 16 21"/><line x1="12" y1="17" x2="12" y2="11"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4V6a2 2 0 0 0-2-2h-3"/><rect x="5" y="2" width="14" height="9" rx="2"/></svg>`,
+  bicycle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/><polyline points="2.5 17.5 12 17.5 10 14"/></svg>`,
+  book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  school: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  tablet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><polyline points="8 21 12 17 16 21"/><line x1="12" y1="17" x2="12" y2="11"/><path d="M7 4H4a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4V6a2 2 0 0 0-2-2h-3"/><rect x="5" y="2" width="14" height="9" rx="2"/></svg>`,
 };
 ---
 
-<section id="work" class="work-section section-pad">
-  <div class="section-container">
-    <!-- Heading -->
-    <div class="work-header">
-      <span class="section-eyebrow">
-        <span class="lang-en">What We Do</span>
-        <span class="lang-ta">எங்கள் பணி</span>
-      </span>
-      <h2 class="section-title">
-        <span class="lang-en">Our Programs & Initiatives</span>
-        <span class="lang-ta">எங்கள் திட்டங்கள் & முயற்சிகள்</span>
-      </h2>
-      <p class="section-desc">
-        <span class="lang-en">Six pillars of change — every effort brings us closer to a more equitable Coimbatore.</span>
-        <span class="lang-ta">மாற்றத்தின் ஆறு தூண்கள் — ஒவ்வொரு முயற்சியும் மிகவும் சமத்துவமான கோயம்புத்தூரை நோக்கி அழைத்துச் செல்கிறது.</span>
+<section id="work" class="work ground-main section-band" aria-labelledby="work-heading">
+  <div class="wrap">
+    <header class="sec-head--row">
+      <div class="sec-head-copy">
+        <span class="t-label">
+          <span class="lang-ta">எங்கள் பணிகள்</span>
+          <span class="lang-en">Program Index</span>
+        </span>
+        <h2 id="work-heading" class="t-h2">
+          <span class="lang-ta">ஆறு முக்கியக் கல்வித் திட்டங்கள்</span>
+          <span class="lang-en">Six Pillars of Student Support</span>
+        </h2>
+      </div>
+      <p class="t-body work-intro">
+        <span class="lang-ta">ஒவ்வொரு முயற்சியும் கோயம்புத்தூர் கிராமப்புற மாணவர்களின் கல்வித் தரத்தையும் தன்னம்பிக்கையையும் உயர்த்துவதை நோக்கமாகக் கொண்டுள்ளது.</span>
+        <span class="lang-en">Focused, grassroots programs designed to remove practical barriers to education across Coimbatore.</span>
       </p>
-    </div>
+    </header>
 
-    <!-- Cards Grid -->
     <div class="work-grid">
-      {workCategories.map((cat, i) => (
-        <div class="work-card" style={`animation-delay: ${i * 0.08}s`}>
-          <div class="work-card-icon" set:html={icons[cat.icon] || icons.book}></div>
-          <h3 class="work-card-title">
-            <span class="lang-en">{cat.title.en}</span>
+      {workCategories.map((cat) => (
+        <article class="work-item">
+          <div class="work-item-top">
+            <span class="work-index t-mono">{cat.index}</span>
+            <span class="work-icon" set:html={icons[cat.icon] || icons.book} />
+          </div>
+          <h3 class="work-item-title">
             <span class="lang-ta">{cat.title.ta}</span>
+            <span class="lang-en">{cat.title.en}</span>
           </h3>
-          <p class="work-card-desc">
-            <span class="lang-en">{cat.description.en}</span>
+          <p class="work-item-desc">
             <span class="lang-ta">{cat.description.ta}</span>
+            <span class="lang-en">{cat.description.en}</span>
           </p>
-        </div>
+        </article>
       ))}
     </div>
   </div>
 </section>
 
 <style>
-  .work-section {
-    background: #F9FAFB;
+  .work-intro {
+    max-width: 48ch;
   }
-
-  .work-header {
-    text-align: center;
-    max-width: 640px;
-    margin: 0 auto 3.5rem;
-  }
-
-  
-
-  
-
-  
 
   .work-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 36px;
   }
 
-  .work-card {
-    background: white;
-    border: 1px solid #E5E7EB;
-    border-radius: 16px;
-    padding: 2rem 1.75rem;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-    animation: fadeInUp 0.6s ease both;
+  .work-item {
+    border-top: 1px solid var(--line-strong);
+    padding-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
   }
 
-  .work-card:hover {
-    transform: translateY(-4px);
-    border-color: #D1D5DB;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.03);
-  }
-
-  .work-card-icon {
-    width: 56px;
-    height: 56px;
-    background: #F3F4F6;
-    border-radius: 50%;
+  .work-item-top {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .work-index {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-muted);
+  }
+
+  .work-icon {
+    color: var(--p-accent);
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    margin-bottom: 1.25rem;
-    color: #1E3A8A;
-    transition: all 0.3s ease;
   }
 
-  .work-card:hover .work-card-icon {
-    background: #1E3A8A;
-    color: white;
+  .work-item-title {
+    font-family: var(--font-display);
+    font-size: var(--t-card);
+    font-weight: 500;
+    color: var(--p-ink);
+    line-height: 1.32;
+    letter-spacing: -0.012em;
   }
 
-  .work-card-title {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #1C1917;
-    margin-bottom: 0.75rem;
-    line-height: 1.3;
+  :global(html[data-lang='ta']) .work-item-title {
+    letter-spacing: 0;
+    font-size: 18px;
+    line-height: 1.44;
   }
 
-  .work-card-desc {
-    font-size: 0.92rem;
-    color: #6B7280;
-    line-height: 1.7;
-    margin: 0;
+  .work-item-desc {
+    font-size: 15px;
+    color: var(--p-muted);
+    line-height: 1.68;
   }
 
   @media (max-width: 1023px) {
-    .work-grid { grid-template-columns: repeat(2, 1fr); }
+    .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 28px;
+    }
   }
 
-  @media (max-width: 640px) {
-    .work-grid { grid-template-columns: 1fr; gap: 1rem; }
-    .work-card { padding: 1.5rem; }
+  @media (max-width: 639px) {
+    .work-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .work-item {
+      padding-top: 18px;
+    }
   }
 </style>

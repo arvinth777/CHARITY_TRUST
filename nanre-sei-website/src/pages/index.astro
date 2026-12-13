@@ -4,27 +4,25 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
 import About from '../components/About.astro';
-import Trustees from '../components/Trustees.astro';
-import ImpactStats from '../components/ImpactStats.astro';
 import Work from '../components/Work.astro';
+import Trustees from '../components/Trustees.astro';
 import Timeline from '../components/Timeline.astro';
 import Gallery from '../components/Gallery.astro';
-import Donate from '../components/Donate.astro';
+import DonationSection from '../components/DonationSection.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 ---
 
 <Base>
   <Nav />
-  <main>
+  <main id="top">
     <Hero />
     <About />
-    <Trustees />
-    <ImpactStats />
     <Work />
+    <Trustees />
     <Timeline />
     <Gallery />
-    <Donate />
+    <DonationSection />
     <Contact />
   </main>
   <Footer />

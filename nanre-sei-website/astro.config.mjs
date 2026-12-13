@@ -7,4 +7,16 @@ export default defineConfig({
     tailwind(),
   ],
   output: 'static',
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+  },
+  vite: {
+    server: {
+      allowedHosts: true,
+    },
+    preview: {
+      allowedHosts: true,
+    },
+  },
 });

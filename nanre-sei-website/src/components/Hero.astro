@@ -1,186 +1,233 @@
 ---
 // src/components/Hero.astro
 import { siteConfig } from '../config/site';
-const { heroSlides } = siteConfig;
+const { hero, impact } = siteConfig;
 ---
 
-<section id="hero" class="hero" aria-label="Hero banner">
-  <!-- Watermark Logo -->
-  <div class="hero-watermark">
-    <img src="/watermark-logo.jpg" alt="" aria-hidden="true" />
-  </div>
+<section id="hero" class="hero ground-main" aria-labelledby="hero-heading">
+  <div class="wrap hero-inner">
+    <!-- Top-Aligned Split (Dealt: split — Text Left, Unobstructed Photograph Right) -->
+    <div class="hero-split">
+      <div class="hero-copy">
+        <p class="t-label hero-notice">
+          <span class="lang-ta">{hero.eyebrow.ta}</span>
+          <span class="lang-en">{hero.eyebrow.en}</span>
+        </p>
 
-  <!-- Static Content -->
-  <div class="hero-static" aria-label="Hero content">
-    <div class="slide-bg"></div>
-    <div class="hero-content">
-      <div class="hero-eyebrow">
-        <span class="lang-en">Reg. No. {siteConfig.registrationNo} · Coimbatore, Tamil Nadu</span>
-        <span class="lang-ta">பதிவு எண். {siteConfig.registrationNo} · கோயம்புத்தூர், தமிழ்நாடு</span>
+        <h1 id="hero-heading" class="t-h1 hero-title">
+          <span class="lang-ta">{hero.headline.ta}</span>
+          <span class="lang-en">{hero.headline.en}</span>
+        </h1>
+
+        <p class="t-lead hero-lead">
+          <span class="lang-ta">{hero.subtitle.ta}</span>
+          <span class="lang-en">{hero.subtitle.en}</span>
+        </p>
+
+        <div class="hero-actions">
+          <a href="#donate" class="btn btn--primary" id="hero-donate-cta">
+            <span class="lang-ta">{hero.primaryCta.ta}</span>
+            <span class="lang-en">{hero.primaryCta.en}</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="#work" class="btn btn--secondary">
+            <span class="lang-ta">{hero.secondaryCta.ta}</span>
+            <span class="lang-en">{hero.secondaryCta.en}</span>
+          </a>
+        </div>
       </div>
-      <h1 class="hero-title">
-        <span class="lang-en">Education &amp; Mobility<br/>For Every Child</span>
-        <span class="lang-ta">ஒவ்வொரு குழந்தைக்கும்<br/>கல்வியும் இயக்கமும்</span>
-      </h1>
-      <p class="hero-subtitle">
-        <span class="lang-en">Nanre Sei Public Charitable Trust empowers rural and underprivileged students through bicycles, books, and free evening tuition.</span>
-        <span class="lang-ta">நன்றே செய் பொதுநல அறக்கட்டளை மிதிவண்டிகள், புத்தகங்கள் மற்றும் மாலை நேர பயிற்சி மூலம் மாணவர்களை மேம்படுத்துகிறது.</span>
-      </p>
-      <div class="hero-ctas">
-        <a href="#donate" class="btn-primary"><span class="lang-en">Donate Now</span><span class="lang-ta">நன்கொடை செய்யுங்கள்</span></a>
-        <a href="#work" class="btn-ghost"><span class="lang-en">Our Programs</span><span class="lang-ta">எங்கள் திட்டங்கள்</span></a>
+
+      <!-- Clean Full-Bleed-to-Frame Photograph (No Caption Under Image — House Rule 1) -->
+      <div class="hero-media">
+        <img
+          src={hero.photo}
+          alt={hero.photoCaption.en}
+          width="720"
+          height="540"
+          referrerpolicy="no-referrer"
+          class="hero-photo"
+        />
       </div>
     </div>
+
+    <!-- Merged Impact Proof Row (No Separate Skinny Stat Strip — Taste Skill §1) -->
+    <dl class="hero-metrics" aria-label="Key trust impact">
+      {impact.map((stat) => (
+        <div class="metric-item">
+          <dt class="metric-label">
+            <span class="lang-ta">{stat.label.ta}</span>
+            <span class="lang-en">{stat.label.en}</span>
+          </dt>
+          <dd class="metric-num t-mono">{stat.number}</dd>
+        </div>
+      ))}
+    </dl>
   </div>
 </section>
 
 <style>
   .hero {
-    position: relative;
-    height: max(100svh, 680px);
-    overflow: hidden;
+    padding-top: calc(var(--nav) + 44px);
+    padding-bottom: 52px;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
   }
 
-  .hero-watermark {
-    position: absolute;
-    top: 50%;
-    right: 5%;
-    transform: translateY(-50%);
-    z-index: 1;
-    opacity: 0.45;
-    pointer-events: none;
-  }
-
-  .hero-watermark img {
-    width: 450px;
-    height: auto;
-    border-radius: 50%;
-  }
-
-  /* Static Background */
-  .slide-bg {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    background: #1E3A8A; /* Deep Blue matching logo */
-  }
-
-  .hero-static {
-    position: absolute;
-    inset: 0;
-  }
-
-  /* Content */
-  .hero-content {
-    position: relative;
-    z-index: 2;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 5rem;
-    height: 100%;
+  .hero-inner {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    padding-top: 88px;
+    gap: 44px;
   }
 
-  .hero-eyebrow {
-    display: inline-block;
-    color: #FDBA74;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin-bottom: 1.5rem;
-    animation: heroTextIn 0.8s ease both;
+  /* 12-Column Top-Aligned Split: Text 6 cols, Photo 6 cols */
+  .hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 44px;
+    align-items: center;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .hero-notice {
+    color: var(--p-accent);
   }
 
   .hero-title {
-    font-family: 'Playfair Display', 'Noto Serif Tamil', serif;
-    font-size: clamp(2.2rem, 5vw, 4rem);
-    font-weight: 800;
-    color: white;
-    line-height: 1.15;
-    max-width: 680px;
-    margin-bottom: 1.25rem;
-    animation: heroTextIn 0.8s 0.1s ease both;
+    margin: 0;
   }
 
-  .hero-subtitle {
-    font-size: clamp(0.95rem, 2vw, 1.2rem);
-    color: rgba(255, 255, 255, 0.82);
-    max-width: 540px;
-    margin-bottom: 2.5rem;
-    font-weight: 400;
-    line-height: 1.65;
-    animation: heroTextIn 0.8s 0.2s ease both;
+  .hero-lead {
+    margin: 0;
+    max-width: 48ch;
   }
 
-  @keyframes heroTextIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .hero-ctas {
+  .hero-actions {
     display: flex;
-    gap: 1rem;
+    align-items: center;
     flex-wrap: wrap;
-    animation: heroTextIn 0.8s 0.3s ease both;
+    gap: 12px;
+    padding-top: 6px;
   }
 
-  .btn-primary {
-    display: inline-block;
-    background: #C2410C;
-    color: white;
-    padding: 0.9rem 2.25rem;
-    border-radius: 10px;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 1.05rem;
-    transition: all 0.25s ease;
-    box-shadow: 0 4px 18px rgba(194, 65, 12, 0.45);
+  /* Unobstructed Rounded Photo Frame — Zero Caption, Zero Padded Box */
+  .hero-media {
+    min-width: 0;
+    width: 100%;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--p-surface);
   }
 
-  .btn-primary:hover {
-    background: #9A3412;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(194, 65, 12, 0.5);
+  .hero-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    transition: transform 420ms var(--ease);
   }
 
-  .btn-ghost {
-    display: inline-block;
-    border: 2px solid rgba(255,255,255,0.85);
-    color: white;
-    padding: 0.9rem 2rem;
-    border-radius: 10px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1.05rem;
-    transition: all 0.25s ease;
-    backdrop-filter: blur(4px);
+  .hero-media:hover .hero-photo {
+    transform: scale(1.025);
   }
 
-  .btn-ghost:hover {
-    background: rgba(255,255,255,0.18);
-    border-color: white;
-    transform: translateY(-2px);
+  /* Quiet Merged Proof Row at Foot of Hero */
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
   }
 
+  .metric-item {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 4px;
+    min-width: 0;
+  }
 
+  .metric-num {
+    font-family: var(--font-display);
+    font-size: var(--t-stat);
+    font-weight: 400;
+    color: var(--p-ink);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
 
-  /* Mobile */
+  .metric-label {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--p-muted);
+    line-height: 1.4;
+  }
+
   @media (max-width: 1023px) {
-    .hero-watermark { right: 2%; }
-    .hero-watermark img { width: 350px; }
+    .hero {
+      min-height: auto;
+      padding-top: calc(var(--nav) + 32px);
+      padding-bottom: 44px;
+    }
+
+    .hero-inner {
+      gap: 32px;
+    }
+
+    .hero-split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+
+    .hero-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 16px;
+      padding-top: 24px;
+    }
   }
 
-  @media (max-width: 640px) {
-    .hero { min-height: 80svh; }
-    .hero-content { padding: 0 1.5rem; }
-    .hero-ctas { flex-direction: column; }
-    .btn-primary, .btn-ghost { text-align: center; padding: 0.8rem 1.5rem; }
-    .hero-watermark { right: 0%; }
-    .hero-watermark img { width: 250px; }
+  @media (max-width: 639px) {
+    .hero {
+      padding-top: calc(var(--nav) + 24px);
+      padding-bottom: 36px;
+    }
+
+    .hero-copy {
+      gap: 14px;
+    }
+
+    .hero-actions {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+      min-height: 46px;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .hero-media {
+      border-radius: var(--r-md);
+    }
+
+    .hero-photo {
+      aspect-ratio: 4 / 3;
+    }
+
+    .metric-label {
+      font-size: 13.5px;
+    }
   }
 </style>

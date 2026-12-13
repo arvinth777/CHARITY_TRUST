@@ -1,0 +1,14 @@
+{
+  "name": "nanre-sei-root",
+  "private": true,
+  "workspaces": [
+    "nanre-sei-website"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=nanre-sei-website",
+    "build": "npm run build --workspace=nanre-sei-website",
+    "preview": "npm run preview --workspace=nanre-sei-website",
+    "start": "npm run preview --workspace=nanre-sei-website",
+    "lint": "npm run lint --workspace=nanre-sei-website"
+  }
+}

@@ -1,0 +1,1311 @@
+---
+// src/components/DonationSection.astro
+import { siteConfig } from '../config/site';
+import {
+  formatINR,
+  buildUpiLink,
+  buildReceiptMailto,
+  buildWhatsAppReceiptLink,
+} from '../utils/donation';
+
+const { donate, contact, has80G, registrationNo } = siteConfig;
+const defaultTier = donate.tiers.find((t) => t.recommended) ?? donate.tiers[0];
+const initialUpiHref = buildUpiLink({
+  upiId: donate.upiId,
+  payeeName: donate.accountName,
+  amount: defaultTier.amount,
+  note: `${defaultTier.title.en} (One-Time)`,
+});
+const initialMailtoHref = buildReceiptMailto({
+  email: contact.email,
+  amount: defaultTier.amount,
+  tierTitle: defaultTier.title.en,
+  frequency: 'one-time',
+});
+const initialWhatsAppHref = buildWhatsAppReceiptLink({
+  whatsapp: contact.whatsapp,
+  amount: defaultTier.amount,
+  tierTitle: defaultTier.title.en,
+  frequency: 'one-time',
+});
+---
+
+<section
+  id="donate"
+  class="donation ground-main section-band"
+  aria-labelledby="donation-section-title"
+  data-upi-id={donate.upiId}
+  data-account-name={donate.accountName}
+  data-contact-email={contact.email}
+  data-contact-whatsapp={contact.whatsapp}
+>
+  <div class="wrap">
+    <header class="sec-head donation-header">
+      <div class="t-label donation-meta">
+        <span class="lang-ta">கல்விக்கான நன்கொடை</span>
+        <span class="lang-en">Direct Student Support</span>
+        <span aria-hidden="true">·</span>
+        <span class="t-mono">
+          <span class="lang-ta">பதிவு எண் {registrationNo}</span>
+          <span class="lang-en">Reg. No. {registrationNo}</span>
+        </span>
+      </div>
+      <h2 id="donation-section-title" class="t-h2">
+        <span class="lang-ta">ஒரு மாணவரின் கல்விப் பயணத்தை ஆதரியுங்கள்</span>
+        <span class="lang-en">Support a Student's Journey</span>
+      </h2>
+      <p class="t-lead">
+        <span class="lang-ta">
+          உங்கள் ஒவ்வொரு பங்களிப்பும் கோயம்புத்தூரில் உள்ள கிராமப்புற மற்றும் அரசுப் பள்ளி மாணவர்களுக்கான மிதிவண்டிகள், பாடப்புத்தகங்கள், இலவச மாலைப் பயிற்சி மற்றும் கல்வி உதவித்தொகைக்கு நேரடியாகப் பயன்படுத்தப்படுகிறது.
+        </span>
+        <span class="lang-en">
+          Every contribution directly funds bicycles, school supplies, free evening tuition, and scholarships for rural and government-school students across Coimbatore.
+        </span>
+      </p>
+    </header>
+
+    <div class="donation-grid">
+      <!-- Left Column: Giving Tiers & Custom Contribution -->
+      <div class="tiers-column">
+        <div class="tiers-toolbar">
+          <div class="tiers-label-group">
+            <h3 class="t-h3 column-heading">
+              <span class="lang-ta">நன்கொடை நிலையைத் தேர்ந்தெடுக்கவும்</span>
+              <span class="lang-en">Choose a Giving Tier</span>
+            </h3>
+            <p class="column-subtext">
+              <span class="lang-ta">கீழே உள்ள உதவிகளில் ஒன்றைத் தேர்ந்தெடுக்கவும் அல்லது விரும்பிய தொகையை உள்ளிடவும்.</span>
+              <span class="lang-en">Select an impact level below or enter your own amount.</span>
+            </p>
+          </div>
+
+          <div class="segmented-control" role="group" aria-label="Donation frequency">
+            <button
+              type="button"
+              class="segment-btn is-active"
+              data-frequency="one-time"
+              aria-pressed="true"
+            >
+              <span class="lang-ta">ஒருமுறை</span>
+              <span class="lang-en">One-Time</span>
+            </button>
+            <button
+              type="button"
+              class="segment-btn"
+              data-frequency="monthly"
+              aria-pressed="false"
+            >
+              <span class="lang-ta">மாதாந்திரம்</span>
+              <span class="lang-en">Monthly</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tier-list" role="group" aria-label="Giving tiers">
+          {donate.tiers.map((tier) => {
+            const isDefault = tier.id === defaultTier.id;
+            return (
+              <button
+                type="button"
+                class={`tier-option ${isDefault ? 'is-selected' : ''}`}
+                data-tier-id={tier.id}
+                data-tier-amount={tier.amount}
+                data-tier-title-en={tier.title.en}
+                data-tier-title-ta={tier.title.ta}
+                data-tier-impact-en={tier.impact.en}
+                data-tier-impact-ta={tier.impact.ta}
+                aria-pressed={isDefault ? 'true' : 'false'}
+              >
+                <div class="tier-top">
+                  <span class="tier-amount">{formatINR(tier.amount)}</span>
+                  {tier.recommended && (
+                    <span class="tier-kicker">
+                      <span class="lang-ta">அதிகம் தேவை</span>
+                      <span class="lang-en">Most Needed</span>
+                    </span>
+                  )}
+                </div>
+                <div class="tier-title">
+                  <span class="lang-ta">{tier.title.ta}</span>
+                  <span class="lang-en">{tier.title.en}</span>
+                </div>
+                <p class="tier-impact">
+                  <span class="lang-ta">{tier.impact.ta}</span>
+                  <span class="lang-en">{tier.impact.en}</span>
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        <!-- Custom Amount Entry -->
+        <div class="custom-amount-block">
+          <div class="custom-amount-row">
+            <label for="custom-donation-amount" class="custom-label">
+              <span class="lang-ta">அல்லது விரும்பிய தொகையை உள்ளிடவும் (ரூபாய்)</span>
+              <span class="lang-en">Or enter a custom amount (INR)</span>
+            </label>
+            <div class="custom-input-wrap">
+              <span class="currency-prefix" aria-hidden="true">₹</span>
+              <input
+                type="text"
+                inputmode="numeric"
+                id="custom-donation-amount"
+                name="customAmount"
+                placeholder="எ.கா. 2500"
+                data-placeholder-ta="எ.கா. 2500"
+                data-placeholder-en="e.g. 2500"
+                autocomplete="off"
+                aria-describedby="custom-amount-hint custom-amount-error"
+              />
+              <button
+                type="button"
+                id="apply-custom-amount"
+                class="apply-custom-btn"
+              >
+                <span class="lang-ta">பயன்படுத்து</span>
+                <span class="lang-en">Apply</span>
+              </button>
+            </div>
+          </div>
+          <p id="custom-amount-hint" class="custom-hint">
+            <span class="lang-ta">குறைந்தபட்ச நன்கொடை ₹100 · நன்றே செய் பொதுநல அறக்கட்டளைக்கு நேரடியாகச் சேரும்.</span>
+            <span class="lang-en">Minimum contribution ₹100 · Goes directly to Nanre Sei Public Charitable Trust.</span>
+          </p>
+          <p id="custom-amount-error" class="custom-error" role="alert" hidden></p>
+        </div>
+
+        <!-- Selected Contribution Ledger -->
+        <div class="pledge-summary" aria-live="polite" data-testid="pledge-summary">
+          <div class="pledge-summary-meta">
+            <span class="pledge-summary-label">
+              <span class="lang-ta">தேர்ந்தெடுக்கப்பட்ட நன்கொடை</span>
+              <span class="lang-en">Selected Contribution</span>
+            </span>
+            <span class="pledge-summary-freq" id="summary-frequency">
+              <span class="lang-ta">ஒருமுறை</span>
+              <span class="lang-en">One-Time</span>
+            </span>
+          </div>
+          <div class="pledge-summary-main">
+            <span class="pledge-summary-amount" id="summary-amount">{formatINR(defaultTier.amount)}</span>
+            <span class="pledge-summary-sep" aria-hidden="true">·</span>
+            <span class="pledge-summary-tier" id="summary-tier-title">
+              <span class="lang-ta">{defaultTier.title.ta}</span>
+              <span class="lang-en">{defaultTier.title.en}</span>
+            </span>
+          </div>
+          <p class="pledge-summary-impact" id="summary-tier-impact">
+            <span class="lang-ta">{defaultTier.impact.ta}</span>
+            <span class="lang-en">{defaultTier.impact.en}</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Column: Deep Slate Payment Desk -->
+      <aside class="payment-desk" aria-label="Payment instructions">
+        <div class="payment-desk-header">
+          <h3 class="desk-heading">
+            <span class="lang-ta">பணம் செலுத்தும் வழிமுறைகள்</span>
+            <span class="lang-en">Payment Instructions</span>
+          </h3>
+          <div class="payment-amount-line">
+            <span class="lang-ta">செலுத்த வேண்டிய தொகை:</span>
+            <span class="lang-en">Amount to transfer:</span>
+            <strong id="payment-selected-amount" class="desk-amount-num">{formatINR(defaultTier.amount)}</strong>
+          </div>
+        </div>
+
+        <div class="method-tabs" role="tablist" aria-label="Payment method">
+          <button
+            type="button"
+            role="tab"
+            id="tab-upi"
+            aria-selected="true"
+            aria-controls="panel-upi"
+            class="method-tab is-active"
+            data-payment-tab="upi"
+          >
+            <span class="lang-ta">UPI &amp; QR குறியீடு</span>
+            <span class="lang-en">UPI &amp; QR Code</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-bank"
+            aria-selected="false"
+            aria-controls="panel-bank"
+            class="method-tab"
+            data-payment-tab="bank"
+          >
+            <span class="lang-ta">வங்கி (NEFT / IMPS)</span>
+            <span class="lang-en">Bank Transfer (NEFT/IMPS)</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: UPI & QR -->
+        <div id="panel-upi" role="tabpanel" aria-labelledby="tab-upi" class="method-panel">
+          <div class="upi-grid">
+            <div class="qr-box">
+              <img
+                src="/qr.png"
+                alt="UPI QR Code for Nanre Sei Public Charitable Trust"
+                width="164"
+                height="164"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                class="qr-img"
+              />
+              <span class="qr-caption">
+                <span class="lang-ta">GPay, PhonePe அல்லது Paytm மூலம் ஸ்கேன் செய்யவும்</span>
+                <span class="lang-en">Scan with GPay, PhonePe, or Paytm</span>
+              </span>
+            </div>
+
+            <div class="upi-details">
+              <div class="detail-label">
+                <span class="lang-ta">அறக்கட்டளை UPI ஐடி</span>
+                <span class="lang-en">Trust UPI ID</span>
+              </div>
+              <div class="upi-id-row">
+                <code class="mono-value t-mono" id="donation-upi-id">{donate.upiId}</code>
+                <button
+                  type="button"
+                  class="copy-inline-btn"
+                  data-copy-value={donate.upiId}
+                  aria-label="Copy UPI ID"
+                >
+                  <span class="lang-ta">நகலெடு</span>
+                  <span class="lang-en">Copy</span>
+                </button>
+              </div>
+              <p class="upi-note">
+                <span class="lang-ta">பெறுநர்: {donate.accountName}</span>
+                <span class="lang-en">Payee: {donate.accountName}</span>
+              </p>
+              <a
+                id="upi-pay-link"
+                href={initialUpiHref}
+                class="upi-deep-link"
+              >
+                <span class="lang-ta">UPI செயலியில் திறக்கவும்</span>
+                <span class="lang-en">Open in UPI App</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Bank Transfer -->
+        <div id="panel-bank" role="tabpanel" aria-labelledby="tab-bank" class="method-panel" hidden>
+          <dl class="bank-dl">
+            <div class="bank-dl-row">
+              <dt>
+                <span class="lang-ta">கணக்கு பெயர்</span>
+                <span class="lang-en">Account Name</span>
+              </dt>
+              <dd>{donate.accountName}</dd>
+            </div>
+            <div class="bank-dl-row">
+              <dt>
+                <span class="lang-ta">கணக்கு எண்</span>
+                <span class="lang-en">Account Number</span>
+              </dt>
+              <dd class="bank-dd-action">
+                <code class="mono-value t-mono">{donate.accountNumber}</code>
+                <button
+                  type="button"
+                  class="copy-inline-btn"
+                  data-copy-value={donate.accountNumber}
+                  aria-label="Copy Account Number"
+                >
+                  <span class="lang-ta">நகலெடு</span>
+                  <span class="lang-en">Copy</span>
+                </button>
+              </dd>
+            </div>
+            <div class="bank-dl-row">
+              <dt>
+                <span class="lang-ta">IFSC குறியீடு</span>
+                <span class="lang-en">IFSC Code</span>
+              </dt>
+              <dd class="bank-dd-action">
+                <code class="mono-value t-mono">{donate.ifsc}</code>
+                <button
+                  type="button"
+                  class="copy-inline-btn"
+                  data-copy-value={donate.ifsc}
+                  aria-label="Copy IFSC Code"
+                >
+                  <span class="lang-ta">நகலெடு</span>
+                  <span class="lang-en">Copy</span>
+                </button>
+              </dd>
+            </div>
+            <div class="bank-dl-row">
+              <dt>
+                <span class="lang-ta">வங்கி &amp; கிளை</span>
+                <span class="lang-en">Bank &amp; Branch</span>
+              </dt>
+              <dd>
+                <span class="lang-ta">{donate.bankBranch.ta}</span>
+                <span class="lang-en">{donate.bankBranch.en}</span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite" hidden></div>
+
+        <hr class="desk-divider" />
+
+        <div class="steps-section">
+          <h4 class="steps-heading">
+            <span class="lang-ta">நன்கொடையை நிறைவு செய்து ரசீது பெறுவது எப்படி</span>
+            <span class="lang-en">How to Complete &amp; Receive Acknowledgement</span>
+          </h4>
+          <ol class="steps-list">
+            {donate.paymentSteps.map((step) => (
+              <li class="step-item">
+                <span class="step-num t-mono">{step.number}</span>
+                <span class="step-text">
+                  <span class="lang-ta">{step.ta}</span>
+                  <span class="lang-en">{step.en}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="confirmation-actions">
+          <a
+            id="email-receipt-btn"
+            href={initialMailtoHref}
+            class="primary-confirm-btn"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span class="lang-ta">பரிவர்த்தனை எண்ணை {contact.email}-க்கு அனுப்பவும்</span>
+            <span class="lang-en">Email Reference to {contact.email}</span>
+          </a>
+
+          <a
+            id="whatsapp-receipt-btn"
+            href={initialWhatsAppHref}
+            target="_blank"
+            rel="noopener"
+            class="secondary-confirm-btn"
+          >
+            <span class="lang-ta">அல்லது வாட்ஸ்அப்பில் பகிரவும் ↗</span>
+            <span class="lang-en">Or share reference on WhatsApp ↗</span>
+          </a>
+        </div>
+
+        {has80G && (
+          <p class="tax-footnote">
+            <span class="lang-ta">{donate.exemptionNote.ta}</span>
+            <span class="lang-en">{donate.exemptionNote.en}</span>
+          </p>
+        )}
+
+        <p class="trust-footnote">
+          <span class="lang-ta">
+            தமிழ்நாடு பொதுநல அறக்கட்டளை சட்டம் கீழ் பதிவு செய்யப்பட்டது (பதிவு எண் {registrationNo}). அனைத்து அறங்காவலர்களும் தன்னார்வமாகப் பணியாற்றுகின்றனர்.
+          </span>
+          <span class="lang-en">
+            Registered under the Tamil Nadu Public Trusts Act (Reg. No. {registrationNo}). All trustees serve voluntarily.
+          </span>
+        </p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    formatINR,
+    validateCustomAmount,
+    buildUpiLink,
+    buildReceiptMailto,
+    buildWhatsAppReceiptLink,
+    type GivingFrequency,
+  } from '../utils/donation';
+
+  const section = document.getElementById('donate');
+  if (section) {
+    const upiId = section.dataset.upiId || 'nanresei@upi';
+    const accountName = section.dataset.accountName || 'Nanre Sei Public Charitable Trust';
+    const contactEmail = section.dataset.contactEmail || 'nanreseitrust@gmail.com';
+    const contactWhatsapp = section.dataset.contactWhatsapp || '';
+
+    const freqButtons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-frequency]'));
+    const tierButtons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-tier-id]'));
+    const customInput = section.querySelector<HTMLInputElement>('#custom-donation-amount');
+    const applyCustomBtn = section.querySelector<HTMLButtonElement>('#apply-custom-amount');
+    const customErrorEl = section.querySelector<HTMLElement>('#custom-amount-error');
+
+    const summaryFreqEl = section.querySelector<HTMLElement>('#summary-frequency');
+    const summaryAmountEl = section.querySelector<HTMLElement>('#summary-amount');
+    const summaryTierTitleEl = section.querySelector<HTMLElement>('#summary-tier-title');
+    const summaryTierImpactEl = section.querySelector<HTMLElement>('#summary-tier-impact');
+    const paymentAmountEl = section.querySelector<HTMLElement>('#payment-selected-amount');
+
+    const upiPayLink = section.querySelector<HTMLAnchorElement>('#upi-pay-link');
+    const emailReceiptBtn = section.querySelector<HTMLAnchorElement>('#email-receipt-btn');
+    const whatsappReceiptBtn = section.querySelector<HTMLAnchorElement>('#whatsapp-receipt-btn');
+
+    const paymentTabs = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-payment-tab]'));
+    const panelUpi = section.querySelector<HTMLElement>('#panel-upi');
+    const panelBank = section.querySelector<HTMLElement>('#panel-bank');
+    const copyButtons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-copy-value]'));
+    const copyFeedbackEl = section.querySelector<HTMLElement>('#copy-feedback');
+
+    const defaultBtn =
+      tierButtons.find((btn) => btn.classList.contains('is-selected')) ?? tierButtons[0];
+
+    let state: {
+      frequency: GivingFrequency;
+      amount: number;
+      tierTitleEn: string;
+      tierTitleTa: string;
+      impactEn: string;
+      impactTa: string;
+    } = {
+      frequency: 'one-time',
+      amount: Number(defaultBtn?.dataset.tierAmount || 1500),
+      tierTitleEn: defaultBtn?.dataset.tierTitleEn || 'Evening Tuition Support',
+      tierTitleTa: defaultBtn?.dataset.tierTitleTa || 'மாலைப் பயிற்சி ஆதரவு',
+      impactEn:
+        defaultBtn?.dataset.tierImpactEn ||
+        'Supports one month of free after-school tutoring and study supplies for a neighborhood batch.',
+      impactTa:
+        defaultBtn?.dataset.tierImpactTa ||
+        'ஒரு மாணவர் தொகுதிக்கு ஒரு மாத இலவச மாலைப் பயிற்சி மற்றும் கற்றல் பொருட்கள்.',
+    };
+
+    function syncUI() {
+      const formatted = formatINR(state.amount);
+      const freqEn = state.frequency === 'monthly' ? 'Monthly' : 'One-Time';
+      const freqTa = state.frequency === 'monthly' ? 'மாதாந்திரம்' : 'ஒருமுறை';
+
+      if (summaryAmountEl) summaryAmountEl.textContent = formatted;
+      if (paymentAmountEl) paymentAmountEl.textContent = formatted;
+
+      if (summaryFreqEl) {
+        const enSpan = summaryFreqEl.querySelector('.lang-en');
+        const taSpan = summaryFreqEl.querySelector('.lang-ta');
+        if (enSpan) enSpan.textContent = freqEn;
+        if (taSpan) taSpan.textContent = freqTa;
+      }
+
+      if (summaryTierTitleEl) {
+        const enSpan = summaryTierTitleEl.querySelector('.lang-en');
+        const taSpan = summaryTierTitleEl.querySelector('.lang-ta');
+        if (enSpan) enSpan.textContent = state.tierTitleEn;
+        if (taSpan) taSpan.textContent = state.tierTitleTa;
+      }
+
+      if (summaryTierImpactEl) {
+        const enSpan = summaryTierImpactEl.querySelector('.lang-en');
+        const taSpan = summaryTierImpactEl.querySelector('.lang-ta');
+        if (enSpan) enSpan.textContent = state.impactEn;
+        if (taSpan) taSpan.textContent = state.impactTa;
+      }
+
+      if (upiPayLink) {
+        upiPayLink.href = buildUpiLink({
+          upiId,
+          payeeName: accountName,
+          amount: state.amount,
+          note: `${state.tierTitleEn} (${freqEn})`,
+        });
+      }
+
+      if (emailReceiptBtn) {
+        emailReceiptBtn.href = buildReceiptMailto({
+          email: contactEmail,
+          amount: state.amount,
+          tierTitle: state.tierTitleEn,
+          frequency: state.frequency,
+        });
+      }
+
+      if (whatsappReceiptBtn && contactWhatsapp) {
+        whatsappReceiptBtn.href = buildWhatsAppReceiptLink({
+          whatsapp: contactWhatsapp,
+          amount: state.amount,
+          tierTitle: state.tierTitleEn,
+          frequency: state.frequency,
+        });
+      }
+    }
+
+    function clearCustomError() {
+      if (customErrorEl) {
+        customErrorEl.hidden = true;
+        customErrorEl.innerHTML = '';
+      }
+      customInput?.removeAttribute('aria-invalid');
+    }
+
+    function showCustomError(errorEn: string, errorTa: string) {
+      if (customErrorEl) {
+        customErrorEl.innerHTML = `<span class="lang-ta">${errorTa}</span><span class="lang-en">${errorEn}</span>`;
+        customErrorEl.hidden = false;
+      }
+      customInput?.setAttribute('aria-invalid', 'true');
+    }
+
+    freqButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const freq = btn.dataset.frequency === 'monthly' ? 'monthly' : 'one-time';
+        state.frequency = freq;
+        freqButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        syncUI();
+      });
+    });
+
+    tierButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tierButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+
+        clearCustomError();
+        if (customInput) customInput.value = '';
+
+        state = {
+          ...state,
+          amount: Number(btn.dataset.tierAmount || 1500),
+          tierTitleEn: btn.dataset.tierTitleEn || 'General Support',
+          tierTitleTa: btn.dataset.tierTitleTa || 'பொது ஆதரவு',
+          impactEn: btn.dataset.tierImpactEn || '',
+          impactTa: btn.dataset.tierImpactTa || '',
+        };
+        syncUI();
+      });
+    });
+
+    function applyCustomAmount() {
+      if (!customInput) return;
+      const result = validateCustomAmount(customInput.value);
+      if (!result.valid || result.amount === null) {
+        showCustomError(result.errorEn, result.errorTa);
+        return;
+      }
+      clearCustomError();
+      tierButtons.forEach((b) => {
+        b.classList.remove('is-selected');
+        b.setAttribute('aria-pressed', 'false');
+      });
+
+      state = {
+        ...state,
+        amount: result.amount,
+        tierTitleEn: 'Custom Contribution',
+        tierTitleTa: 'தனிப்பயன் நன்கொடை',
+        impactEn: 'Allocated directly to student mobility, books, tuition, and scholarships in Coimbatore.',
+        impactTa: 'கோயம்புத்தூரில் மாணவர் மிதிவண்டி, புத்தகங்கள், பயிற்சி மற்றும் கல்வி உதவித்தொகைக்கு நேரடியாகப் பயன்படுத்தப்படும்.',
+      };
+      syncUI();
+    }
+
+    applyCustomBtn?.addEventListener('click', applyCustomAmount);
+    customInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyCustomAmount();
+      }
+    });
+
+    paymentTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.paymentTab;
+        paymentTabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        if (panelUpi) panelUpi.hidden = target !== 'upi';
+        if (panelBank) panelBank.hidden = target !== 'bank';
+      });
+    });
+
+    let copyTimer: number | undefined;
+    copyButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const value = btn.dataset.copyValue || '';
+        if (!value) return;
+
+        const finishCopy = () => {
+          if (copyFeedbackEl) {
+            copyFeedbackEl.innerHTML = `<span class="lang-ta">"${value}" நகலெடுக்கப்பட்டது.</span><span class="lang-en">Copied "${value}" to clipboard.</span>`;
+            copyFeedbackEl.hidden = false;
+            window.clearTimeout(copyTimer);
+            copyTimer = window.setTimeout(() => {
+              copyFeedbackEl.hidden = true;
+            }, 2500);
+          }
+        };
+
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(value).then(finishCopy).catch(finishCopy);
+        } else {
+          finishCopy();
+        }
+      });
+    });
+  }
+</script>
+
+<style>
+  .donation-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .donation-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .tiers-column,
+  .payment-desk {
+    min-width: 0;
+  }
+
+  .tiers-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .column-heading {
+    margin-bottom: 4px;
+  }
+
+  .column-subtext {
+    font-size: 14.5px;
+    color: var(--p-muted);
+  }
+
+  .segmented-control {
+    display: inline-flex;
+    background: var(--p-surface);
+    border: 1px solid var(--line);
+    padding: 4px;
+    border-radius: var(--r-md);
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .segment-btn {
+    border: none;
+    background: transparent;
+    color: var(--p-muted);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    min-height: 44px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  .segment-btn.is-active {
+    background: var(--p-action);
+    color: var(--p-action-ink);
+  }
+
+  /* Tiers Matrix */
+  .tier-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .tier-option {
+    text-align: left;
+    background: var(--p-card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 20px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+
+  .tier-option:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-1px);
+  }
+
+  .tier-option.is-selected {
+    border-color: var(--p-action);
+    box-shadow: 0 0 0 1px var(--p-action);
+  }
+
+  .tier-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .tier-amount {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--p-ink);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .tier-option.is-selected .tier-amount {
+    color: var(--p-action);
+  }
+
+  .tier-kicker {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--p-accent);
+    white-space: nowrap;
+  }
+
+  .tier-title {
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--p-ink);
+    line-height: 1.38;
+  }
+
+  .tier-impact {
+    font-size: 14px;
+    color: var(--p-muted);
+    line-height: 1.58;
+  }
+
+  /* Custom Amount */
+  .custom-amount-block {
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    margin-bottom: 22px;
+  }
+
+  .custom-amount-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .custom-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--p-ink);
+  }
+
+  .custom-input-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .currency-prefix {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    background: var(--p-surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-btn);
+    font-weight: 500;
+    color: var(--p-ink);
+    font-size: 16px;
+  }
+
+  .custom-input-wrap input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-btn);
+    background: var(--p-card);
+    color: var(--p-ink);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-text);
+  }
+
+  .custom-input-wrap input:focus {
+    outline: none;
+    border-color: var(--p-action);
+    box-shadow: 0 0 0 3px rgba(44, 88, 119, 0.14);
+  }
+
+  .apply-custom-btn {
+    padding: 10px 20px;
+    min-height: 48px;
+    border-radius: var(--r-btn);
+    border: 1px solid var(--p-ink);
+    background: var(--p-ink);
+    color: var(--p-bg);
+    font-weight: 500;
+    font-size: 14.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+
+  .apply-custom-btn:hover {
+    background: var(--p-action);
+    border-color: var(--p-action);
+  }
+
+  .custom-hint {
+    font-size: 13px;
+    color: var(--p-muted);
+    margin-top: 8px;
+  }
+
+  .custom-error {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #b42318;
+    margin-top: 8px;
+  }
+
+  /* Pledge Summary */
+  .pledge-summary {
+    background: var(--p-surface);
+    border-radius: var(--r-md);
+    border-top: 1px solid var(--line-strong);
+    padding: 18px 20px;
+  }
+
+  .pledge-summary-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-muted);
+    margin-bottom: 6px;
+  }
+
+  .pledge-summary-freq {
+    color: var(--p-accent);
+  }
+
+  .pledge-summary-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .pledge-summary-amount {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--p-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pledge-summary-sep {
+    color: var(--p-muted);
+  }
+
+  .pledge-summary-tier {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--p-ink);
+  }
+
+  .pledge-summary-impact {
+    font-size: 14px;
+    color: var(--p-muted);
+    line-height: 1.6;
+  }
+
+  /* Deep Slate Payment Desk */
+  .payment-desk {
+    background: var(--p-inv-bg);
+    color: var(--p-inv-ink);
+    border-radius: var(--r-lg);
+    padding: 32px;
+  }
+
+  .payment-desk-header {
+    margin-bottom: 20px;
+  }
+
+  .desk-heading {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--p-inv-ink);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  :global(html[data-lang='ta']) .desk-heading {
+    font-weight: 500;
+    font-size: 20px;
+  }
+
+  .payment-amount-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14.5px;
+    color: var(--p-inv-muted);
+  }
+
+  .desk-amount-num {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    color: var(--p-inv-ink);
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .method-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    background: var(--p-inv-surface);
+    padding: 4px;
+    border-radius: var(--r-md);
+    margin-bottom: 22px;
+  }
+
+  .method-tab {
+    border: none;
+    background: transparent;
+    color: var(--p-inv-muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 10px 8px;
+    min-height: 44px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    text-align: center;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  .method-tab:hover {
+    color: var(--p-inv-ink);
+  }
+
+  .method-tab.is-active {
+    background: var(--p-inv-ink);
+    color: var(--p-inv-bg);
+  }
+
+  .method-panel[hidden] {
+    display: none;
+  }
+
+  .upi-grid {
+    display: grid;
+    grid-template-columns: 164px minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+  }
+
+  .qr-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .qr-img {
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
+    border-radius: var(--r-md);
+    padding: 8px;
+    background: #ffffff;
+  }
+
+  .qr-caption {
+    font-size: 12px;
+    color: var(--p-inv-muted);
+    line-height: 1.45;
+  }
+
+  .upi-details {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .detail-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-inv-muted);
+  }
+
+  .upi-id-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
+    border: 1px solid var(--line-inv);
+    border-radius: var(--r-btn);
+    background: var(--p-inv-surface);
+  }
+
+  .mono-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--p-inv-ink);
+    word-break: break-all;
+  }
+
+  .copy-inline-btn {
+    border: 1px solid var(--line-inv);
+    background: rgba(243, 241, 236, 0.08);
+    color: var(--p-inv-ink);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 12px;
+    min-height: 44px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  .copy-inline-btn:hover {
+    background: var(--p-inv-ink);
+    color: var(--p-inv-bg);
+  }
+
+  .upi-note {
+    font-size: 13px;
+    color: var(--p-inv-muted);
+  }
+
+  .upi-deep-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    min-height: 44px;
+    border-radius: var(--r-btn);
+    border: 1px solid var(--line-inv);
+    color: var(--p-inv-ink);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  .upi-deep-link:hover {
+    background: var(--p-inv-ink);
+    color: var(--p-inv-bg);
+  }
+
+  .bank-dl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line-inv);
+  }
+
+  .bank-dl-row:last-child {
+    border-bottom: none;
+  }
+
+  .bank-dl dt {
+    font-size: 13px;
+    color: var(--p-inv-muted);
+    flex-shrink: 0;
+  }
+
+  .bank-dl dd {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--p-inv-ink);
+    text-align: right;
+  }
+
+  .bank-dd-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .copy-feedback {
+    margin-top: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #93c5fd;
+  }
+
+  .desk-divider {
+    border: none;
+    border-top: 1px solid var(--line-inv);
+    margin: 24px 0;
+  }
+
+  .steps-heading {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--p-inv-ink);
+    margin-bottom: 12px;
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .step-item {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 6px;
+    font-size: 14px;
+    color: var(--p-inv-muted);
+    line-height: 1.6;
+  }
+
+  .step-num {
+    color: var(--p-inv-ink);
+    font-size: 13px;
+  }
+
+  .confirmation-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .primary-confirm-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+    border-radius: var(--r-btn);
+    background: var(--p-inv-ink);
+    color: var(--p-inv-bg);
+    font-weight: 500;
+    font-size: 14.5px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+
+  .primary-confirm-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  .secondary-confirm-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: var(--r-btn);
+    border: 1px solid var(--line-inv);
+    color: var(--p-inv-ink);
+    font-weight: 500;
+    font-size: 14px;
+    text-align: center;
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  .secondary-confirm-btn:hover {
+    background: var(--p-inv-surface);
+  }
+
+  .tax-footnote {
+    margin-top: 16px;
+    font-size: 13px;
+    color: #93c5fd;
+  }
+
+  .trust-footnote {
+    margin-top: 16px;
+    font-size: 12.5px;
+    color: var(--p-inv-muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 1023px) {
+    .donation-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .tier-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .payment-desk {
+      padding: 22px 18px;
+    }
+
+    .upi-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .method-tabs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bank-dl-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .bank-dl dd {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,268 +1,162 @@
 ---
 // src/components/Trustees.astro
-
-const trustees = [
-  {
-    name:    "J. Balaram",
-    nameTA:  "ஜே. பாலாராம்",
-    role:    "Secretary",
-    roleTA:  "செயலாளர்",
-    parent:  "S/o Jayaraman",
-    city:    "Whitefield, Bengaluru",
-    initials:"JB",
-    initialsTA:"ஜே.பா",
-    color:   "avatar-blue",
-  },
-  {
-    name:    "G.P. Sakthivel",
-    nameTA:  "ஜி.பி. சக்திவேல்",
-    role:    "Managing Trustee",
-    roleTA:  "நிர்வாக அறங்காவலர்",
-    parent:  "S/o G.K. Panchanatham",
-    city:    "Singanallur, Coimbatore",
-    initials:"GS",
-    initialsTA:"ஜி.பி",
-    color:   "avatar-orange",
-  },
-  {
-    name:    "M. Saravana Dharshan",
-    nameTA:  "எம். சரவண தர்ஷன்",
-    role:    "Treasurer",
-    roleTA:  "பொருளாளர்",
-    parent:  "S/o Muthukrishnan",
-    city:    "Goldwins, Coimbatore",
-    initials:"SD",
-    initialsTA:"எம்.ச",
-    color:   "avatar-green",
-  },
-  {
-    name:    "K. Bharath",
-    nameTA:  "கே. பரத்",
-    role:    "Trustee",
-    roleTA:  "அறங்காவலர்",
-    parent:  "S/o Kannan",
-    city:    "Madiwala, Bengaluru",
-    initials:"KB",
-    initialsTA:"கே.ப",
-    color:   "avatar-purple",
-  },
-  {
-    name:    "P. Prabhu",
-    nameTA:  "பி. பிரபு",
-    role:    "Trustee",
-    roleTA:  "அறங்காவலர்",
-    parent:  "S/o Palanisamy",
-    city:    "Veerapandi, Tiruppur",
-    initials:"PP",
-    initialsTA:"பி.பி",
-    color:   "avatar-teal",
-  },
-  {
-    name:    "M. Balasubramanian",
-    nameTA:  "எம். பாலசுப்ரமணியன்",
-    role:    "Trustee",
-    roleTA:  "அறங்காவலர்",
-    parent:  "S/o Murugesan",
-    city:    "Jawahar Nagar, Chennai",
-    initials:"MB",
-    initialsTA:"எம்.பா",
-    color:   "avatar-rose",
-  },
-];
-
-const roleOrder = ["Managing Trustee", "Secretary", "Treasurer", "Trustee"];
+import { siteConfig } from '../config/site';
+const { trustees, registrationNo } = siteConfig;
 ---
 
-<section id="trustees" class="trustees-section section-pad">
-  <div class="section-container">
-
-    <!-- Header -->
-    <div class="trustees-header">
-      <span class="section-eyebrow">
-        <span class="lang-en">Leadership</span>
-        <span class="lang-ta">தலைமை</span>
-      </span>
-      <h2 class="section-title">
-        <span class="lang-en">Our Board of Trustees</span>
-        <span class="lang-ta">எங்கள் அறங்காவலர் குழு</span>
-      </h2>
-      <p class="section-desc">
-        <span class="lang-en">Registered under the Tamil Nadu Public Trusts Act, 2018 — Reg. No. 143/2018</span>
-        <span class="lang-ta">தமிழ்நாடு பொதுநல அறக்கட்டளை சட்டம் 2018 கீழ் பதிவு செய்யப்பட்டது — பதிவு எண். 143/2018</span>
+<section id="trustees" class="trustees ground-surface section-band" aria-labelledby="trustees-heading">
+  <div class="wrap">
+    <header class="sec-head--row">
+      <div class="sec-head-copy">
+        <span class="t-label">
+          <span class="lang-ta">அறக்கட்டளை நிர்வாகம்</span>
+          <span class="lang-en">Governance Masthead</span>
+        </span>
+        <h2 id="trustees-heading" class="t-h2">
+          <span class="lang-ta">எங்கள் அறங்காவலர் குழு</span>
+          <span class="lang-en">Board of Trustees</span>
+        </h2>
+      </div>
+      <p class="t-body trustees-meta">
+        <span class="lang-ta">தமிழ்நாடு பொதுநல அறக்கட்டளை சட்டம் 2018-இன் கீழ் பதிவு செய்யப்பட்டது · பதிவு எண் {registrationNo}</span>
+        <span class="lang-en">Registered under the Tamil Nadu Public Trusts Act, 2018 · Reg. No. {registrationNo}</span>
       </p>
-    </div>
+    </header>
 
-    <!-- Trustees Grid -->
     <div class="trustees-grid">
-      {trustees.map((t, i) => (
-        <div class="trustee-card" style={`animation-delay: ${i * 0.07}s`}>
-          <div class="trustee-avatar">
-            <span class="lang-en">{t.initials}</span>
-            <span class="lang-ta">{t.initialsTA}</span>
+      {trustees.map((t, idx) => (
+        <article class="trustee-row">
+          <div class="trustee-monogram" aria-hidden="true">
+            <span class="lang-ta">{t.initials.ta}</span>
+            <span class="lang-en">{t.initials.en}</span>
           </div>
 
-          <!-- Role badge -->
-          <span class="trustee-role-badge">
-            <span class="lang-en">{t.role}</span>
-            <span class="lang-ta">{t.roleTA}</span>
-          </span>
-
-          <!-- Name -->
-          <h3 class="trustee-name">
-            <span class="lang-en">{t.name}</span>
-            <span class="lang-ta">{t.nameTA}</span>
-          </h3>
-
-          <!-- Parent -->
-          <p class="trustee-parent">{t.parent}</p>
-
-          <!-- City -->
-          <div class="trustee-city">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-            </svg>
-            {t.city}
+          <div class="trustee-content">
+            <div class="trustee-role">
+              <span class="t-mono trustee-num">0{idx + 1}</span>
+              <span aria-hidden="true">·</span>
+              <span class="lang-ta">{t.role.ta}</span>
+              <span class="lang-en">{t.role.en}</span>
+            </div>
+            <h3 class="trustee-name">
+              <span class="lang-ta">{t.name.ta}</span>
+              <span class="lang-en">{t.name.en}</span>
+            </h3>
+            <p class="trustee-details">
+              <span class="lang-ta">{t.parent.ta}</span>
+              <span class="lang-en">{t.parent.en}</span>
+              <span aria-hidden="true"> · </span>
+              <span class="lang-ta">{t.city.ta}</span>
+              <span class="lang-en">{t.city.en}</span>
+            </p>
           </div>
-        </div>
+        </article>
       ))}
     </div>
 
-    <!-- Reg note -->
-    <div class="trustees-footer-note">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <span class="lang-en">All trustees serve voluntarily. The trust is administered transparently in accordance with Tamil Nadu law.</span>
-      <span class="lang-ta">அனைத்து அறங்காவலர்களும் தன்னார்வமாக பணியாற்றுகின்றனர். அறக்கட்டளை தமிழ்நாடு சட்டத்தின்படி வெளிப்படையாக நிர்வகிக்கப்படுகிறது.</span>
-    </div>
-
+    <p class="trustees-note">
+      <span class="lang-ta">அனைத்து அறங்காவலர்களும் தன்னார்வ அடிப்படையில் சேவையாற்றுகின்றனர். அறக்கட்டளை தமிழ்நாடு சட்டத்தின்படி முழு வெளிப்படைத்தன்மையுடன் நிர்வகிக்கப்படுகிறது.</span>
+      <span class="lang-en">All trustees serve voluntarily. The trust is administered transparently in full compliance with Tamil Nadu public trust regulations.</span>
+    </p>
   </div>
 </section>
 
 <style>
-  .trustees-section {
-    background: #F9FAFB;
-    border-top: 1px solid #E5E7EB;
+  .trustees-meta {
+    max-width: 48ch;
   }
 
-  .trustees-header {
-    text-align: center;
-    max-width: 600px;
-    margin: 0 auto 3rem;
-  }
-
-  /* Grid — 3 columns desktop, 2 tablet, 1 mobile */
   .trustees-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    margin-bottom: 2.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    border-top: 1px solid var(--line-strong);
   }
 
-  .trustee-card {
-    background: white;
-    border: 1px solid #E5E7EB;
-    border-radius: 12px;
-    padding: 2.5rem 1.5rem 2rem;
-    text-align: center;
-    position: relative;
-    animation: fadeInUp 0.55s ease both;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  .trustee-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding-block: 22px;
+    border-bottom: 1px solid var(--line);
+    min-width: 0;
   }
 
-  .trustee-card:hover {
-    transform: translateY(-4px);
-    border-color: #D1D5DB;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.03);
-  }
-
-  /* Avatar circle */
-  .trustee-avatar {
-    width: 64px;
-    height: 64px;
+  .trustee-monogram {
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
+    background: var(--p-accent);
+    color: var(--p-accent-ink);
+    font-size: 13px;
+    font-weight: 500;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #1E3A8A;
-    background: #F3F4F6;
-    margin: 0 auto 1.5rem;
-    letter-spacing: 0.02em;
+    flex-shrink: 0;
+    margin-top: 2px;
   }
 
-  /* Role badge */
-  .trustee-role-badge {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #C2410C;
-    margin-bottom: 0.5rem;
-  }
-
-  /* Name */
-  .trustee-name {
-    font-family: 'Playfair Display', 'Noto Serif Tamil', serif;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #1C1917;
-    margin-bottom: 0.3rem;
-    line-height: 1.3;
-  }
-
-  /* Parent */
-  .trustee-parent {
-    font-size: 0.78rem;
-    color: #9CA3AF;
-    margin-bottom: 0.75rem;
-    font-style: italic;
-  }
-
-  /* City */
-  .trustee-city {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.8rem;
-    color: #6B7280;
-    font-weight: 500;
-    background: #F9FAFB;
-    padding: 0.3rem 0.8rem;
-    border-radius: 100px;
-    border: 1px solid #E5E7EB;
-  }
-
-  /* Footer note */
-  .trustees-footer-note {
+  .trustee-content {
     display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    max-width: 640px;
-    margin: 0 auto;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
-    border-radius: 10px;
-    padding: 0.9rem 1.25rem;
-    font-size: 0.85rem;
-    color: #1E3A8A;
-    line-height: 1.6;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
   }
 
-  .trustees-footer-note svg { flex-shrink: 0; margin-top: 2px; }
-
-  /* Responsive */
-  @media (max-width: 1023px) {
-    .trustees-grid { grid-template-columns: repeat(2, 1fr); }
+  .trustee-role {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-accent);
   }
 
-  @media (max-width: 640px) {
-    .trustees-grid { grid-template-columns: 1fr; gap: 1rem; }
-    .trustee-card { padding: 1.5rem; }
+  .trustee-num {
+    color: var(--p-muted);
   }
 
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
+  .trustee-name {
+    font-family: var(--font-display);
+    font-size: var(--t-card);
+    font-weight: 500;
+    color: var(--p-ink);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  :global(html[data-lang='ta']) .trustee-name {
+    letter-spacing: 0;
+    font-size: 18px;
+    line-height: 1.42;
+  }
+
+  .trustee-details {
+    font-size: 14px;
+    color: var(--p-muted);
+    line-height: 1.55;
+  }
+
+  .trustees-note {
+    font-size: 14px;
+    color: var(--p-muted);
+    margin-top: 24px;
+    max-width: 68ch;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 900px) {
+    .trustees-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .trustee-row {
+      padding-block: 18px;
+      gap: 14px;
+    }
   }
 </style>

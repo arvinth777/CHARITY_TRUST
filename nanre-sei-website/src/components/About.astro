@@ -4,185 +4,279 @@ import { siteConfig } from '../config/site';
 const { about, registrationNo } = siteConfig;
 ---
 
-<section id="about" class="about-section section-pad">
-  <div class="section-container">
+<section id="about" class="about ground-surface section-band" aria-labelledby="about-heading">
+  <div class="wrap">
     <div class="about-grid">
-
-      <!-- Left: Text Content -->
-      <div class="about-text">
-        <span class="section-eyebrow">
-          <span class="lang-en">Est. 2018 · Coimbatore</span>
-          <span class="lang-ta">நிறுவப்பட்டது 2018 · கோயம்புத்தூர்</span>
+      <!-- Left Column: Story, Pull Statement, Mission & Vision (Text Always Left) -->
+      <div class="about-copy">
+        <span class="t-label">
+          <span class="lang-ta">{about.eyebrow.ta}</span>
+          <span class="lang-en">{about.eyebrow.en}</span>
         </span>
 
-        <h2 class="about-heading">
-          <span class="lang-en">Welcome to Nanre Sei Public Charitable Trust</span>
-          <span class="lang-ta">நன்றே செய் பொதுநல அறக்கட்டளைக்கு வரவேற்கிறோம்</span>
+        <h2 id="about-heading" class="t-h2 about-title">
+          <span class="lang-ta">{about.welcomeHeading.ta}</span>
+          <span class="lang-en">{about.welcomeHeading.en}</span>
         </h2>
 
-        <p class="about-story">
-          <span class="lang-en">Advocate G.P. Sakthivel founded Nanre Sei Public Charitable Trust in 2018 to support children from underprivileged backgrounds. Our goal is to ensure they don't drop out of school due to financial hardships.</span>
-          <span class="lang-ta">நன்றே செய் பொதுநல அறக்கட்டளை சமூக, பொருளாதாரத்தில் பின்தங்கிய பிரிவினைச் சார்ந்த குழந்தைகளின் மகிழ்ச்சியான குழந்தைப் பருவத்தை உறுதி செய்யவும், பள்ளிக்கல்வி இடைநிற்றலை தடுக்கும் நோக்கிலும் கடந்த 2018 ம் ஆண்டு வழக்குரைஞர் G.P.சக்திவேல் அவர்களால் துவங்கப்பட்டது.</span>
+        <p class="t-lead about-lead">
+          <span class="lang-ta">{about.story.ta}</span>
+          <span class="lang-en">{about.story.en}</span>
         </p>
 
-        <p class="about-story about-story-2">
-          <span class="lang-en">We work directly with government schools and local communities to identify students who need support the most, providing them with the necessary educational and mobility resources.</span>
-          <span class="lang-ta">துவங்கப்பட்ட காலம் முதல் இலக்கு வைக்கப்பட்ட குழந்தைகளை இனங்கண்டு, அக்குழந்தைகள் தற்சார்புடன் வளர்வதற்கு தேவையான அனைத்தையும் வழங்கி வருகிறோம்.</span>
+        <p class="t-body about-body">
+          <span class="lang-ta">{about.story2.ta}</span>
+          <span class="lang-en">{about.story2.en}</span>
         </p>
 
+        <blockquote class="about-quote">
+          <p class="about-quote-text">
+            <span class="lang-ta">“வறுமையோ தூரமோ எந்தவொரு குழந்தையின் கல்விப் பயணத்தையும் நிறுத்திவிடக் கூடாது.”</span>
+            <span class="lang-en">“Neither poverty nor distance should ever interrupt a child's journey to school.”</span>
+          </p>
+        </blockquote>
 
-
-        <!-- Flat Registration Text -->
-        <div class="reg-text">
-          <span class="lang-en"><strong>Registered Charitable Trust</strong><br/>Reg. No. {registrationNo} · Tamil Nadu, 2018</span>
-          <span class="lang-ta"><strong>பதிவு செய்யப்பட்ட அறக்கட்டளை</strong><br/>பதிவு எண். {registrationNo} · தமிழ்நாடு, 2018</span>
+        <div class="about-pillars">
+          <div class="pillar">
+            <h3 class="pillar-title">
+              <span class="lang-ta">{about.missionTitle.ta}</span>
+              <span class="lang-en">{about.missionTitle.en}</span>
+            </h3>
+            <p class="pillar-text">
+              <span class="lang-ta">{about.mission.ta}</span>
+              <span class="lang-en">{about.mission.en}</span>
+            </p>
+          </div>
+          <div class="pillar">
+            <h3 class="pillar-title">
+              <span class="lang-ta">{about.visionTitle.ta}</span>
+              <span class="lang-en">{about.visionTitle.en}</span>
+            </h3>
+            <p class="pillar-text">
+              <span class="lang-ta">{about.vision.ta}</span>
+              <span class="lang-en">{about.vision.en}</span>
+            </p>
+          </div>
         </div>
 
-        <a href="#donate" class="about-cta">
-          <span class="lang-en">Support Our Cause →</span>
-          <span class="lang-ta">எங்கள் காரணத்தை ஆதரிக்கவும் →</span>
-        </a>
-        <a href="#trustees" class="about-trustees-link">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span class="lang-en">Meet Our Trustees</span>
-          <span class="lang-ta">எங்கள் அறங்காவலர்களை சந்திக்கவும்</span>
-        </a>
+        <div class="about-actions">
+          <a href="#donate" class="btn btn--primary">
+            <span class="lang-ta">எங்கள் பணியில் இணையுங்கள்</span>
+            <span class="lang-en">Support Our Mission</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="#trustees" class="btn btn--secondary">
+            <span class="lang-ta">அறங்காவலர் குழுவைப் பார்க்க</span>
+            <span class="lang-en">Meet Our Board</span>
+          </a>
+        </div>
       </div>
 
-      <!-- Right: Framed Image + stat chips -->
-      <div class="about-image-wrapper">
-        <div class="about-image-frame">
+      <!-- Right Column: Unobstructed Documentary Photograph + Institutional Facts -->
+      <div class="about-aside">
+        <div class="about-media">
           <img
             src={about.welcomePhoto}
-            alt="Nanre Sei Trust community work"
-            width="520"
-            height="580"
+            alt="Nanre Sei Trust bicycle distribution with government-school students in Coimbatore"
+            width="600"
+            height="480"
             loading="lazy"
+            referrerpolicy="no-referrer"
             class="about-img"
           />
         </div>
-      </div>
 
+        <dl class="facts-dl">
+          <div class="facts-row">
+            <dt>
+              <span class="lang-ta">பதிவு எண்</span>
+              <span class="lang-en">Registration</span>
+            </dt>
+            <dd class="t-mono">{registrationNo}</dd>
+          </div>
+          <div class="facts-row">
+            <dt>
+              <span class="lang-ta">நிறுவப்பட்ட ஆண்டு</span>
+              <span class="lang-en">Founded</span>
+            </dt>
+            <dd class="t-mono">2018</dd>
+          </div>
+          <div class="facts-row">
+            <dt>
+              <span class="lang-ta">நிறுவனர்</span>
+              <span class="lang-en">Founder</span>
+            </dt>
+            <dd>
+              <span class="lang-ta">வழக்கறிஞர் ஜி.பி. சக்திவேல்</span>
+              <span class="lang-en">Adv. G.P. Sakthivel</span>
+            </dd>
+          </div>
+          <div class="facts-row">
+            <dt>
+              <span class="lang-ta">பணிப் பகுதி</span>
+              <span class="lang-en">District</span>
+            </dt>
+            <dd>
+              <span class="lang-ta">கோயம்புத்தூர், தமிழ்நாடு</span>
+              <span class="lang-en">Coimbatore, Tamil Nadu</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .about-section {
-    background: white;
-  }
-
   .about-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5rem;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 56px;
+    align-items: start;
+  }
+
+  .about-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .about-title {
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+
+  .about-lead {
+    color: var(--p-ink);
+    margin-bottom: 16px;
+  }
+
+  .about-body {
+    margin-bottom: 28px;
+  }
+
+  .about-quote {
+    width: 100%;
+    padding-block: 20px;
+    margin-bottom: 28px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .about-quote-text {
+    font-family: var(--font-display);
+    font-size: clamp(19px, 1.1vw + 15px, 23px);
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--p-ink);
+    letter-spacing: -0.015em;
+  }
+
+  :global(html[data-lang='ta']) .about-quote-text {
+    font-weight: 500;
+    letter-spacing: 0;
+    font-size: clamp(17px, 0.9vw + 14px, 20px);
+    line-height: 1.65;
+  }
+
+  .about-pillars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    width: 100%;
+    margin-bottom: 32px;
+  }
+
+  .pillar-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--p-accent);
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+
+  .pillar-text {
+    font-size: 15px;
+    color: var(--p-muted);
+    line-height: 1.65;
+  }
+
+  .about-actions {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 12px;
   }
 
-
-
-  .about-heading {
-    font-family: 'Playfair Display', 'Noto Serif Tamil', serif;
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    font-weight: 700;
-    color: #1E3A8A;
-    line-height: 1.25;
-    margin-bottom: 1.5rem;
+  /* Right Visual + Institutional Facts */
+  .about-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
   }
 
-  .about-story {
-    font-size: 1.05rem;
-    color: #374151;
-    line-height: 1.8;
-    margin-bottom: 1.75rem;
-  }
-
-  .about-story-2 {
-    margin-top: -0.75rem;
-    font-size: 0.97rem;
-    color: #6B7280;
-  }
-
-
-
-  /* Registration Text */
-  .reg-text {
-    font-size: 0.95rem;
-    color: #4B5563;
-    line-height: 1.6;
-    margin: 1.5rem 0;
-    padding-left: 1rem;
-    border-left: 3px solid #C2410C;
-  }
-
-  .about-cta {
-    display: inline-block;
-    background: #C2410C;
-    color: white;
-    padding: 0.8rem 2rem;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 0.95rem;
-    transition: all 0.25s ease;
-    box-shadow: 0 4px 14px rgba(194, 65, 12, 0.3);
-  }
-
-  .about-cta:hover {
-    background: #9A3412;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(194, 65, 12, 0.4);
-  }
-
-  .about-trustees-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: #1E3A8A;
-    font-size: 0.88rem;
-    font-weight: 700;
-    text-decoration: none;
-    margin-top: 0.75rem;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    border: 1.5px solid #BFDBFE;
-    background: #EFF6FF;
-    transition: all 0.2s ease;
-  }
-
-  .about-trustees-link:hover {
-    background: #1E3A8A;
-    color: white;
-    border-color: #1E3A8A;
-    transform: translateY(-1px);
-  }
-
-  /* Image Frame */
-  .about-image-wrapper {
-    position: relative;
-    border-radius: 12px;
+  .about-media {
+    border-radius: var(--r-lg);
     overflow: hidden;
+    background: var(--p-bg);
   }
 
   .about-img {
     width: 100%;
-    height: 520px;
+    aspect-ratio: 4 / 3.4;
     object-fit: cover;
     display: block;
-    border-radius: 12px;
   }
 
-  /* Responsive */
+  .facts-dl {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .facts-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts-row dt {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-muted);
+    flex-shrink: 0;
+  }
+
+  .facts-row dd {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--p-ink);
+    text-align: right;
+  }
+
   @media (max-width: 1023px) {
     .about-grid {
-      grid-template-columns: 1fr;
-      gap: 3rem;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
     }
-    .about-image-wrapper { order: -1; }
-    .about-img { height: 380px; }
   }
 
-  @media (max-width: 640px) {
-    .about-img { height: 260px; }
+  @media (max-width: 639px) {
+    .about-pillars {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .about-actions {
+      width: 100%;
+    }
+
+    .about-actions .btn {
+      flex: 1 1 auto;
+    }
   }
 </style>

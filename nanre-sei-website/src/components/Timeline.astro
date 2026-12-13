@@ -3,463 +3,522 @@
 import { siteConfig } from '../config/site';
 const { timeline, mapLocations } = siteConfig;
 
-const categoryLabels: Record<string, { en: string; ta: string }> = {
-  all:      { en: 'All', ta: 'அனைத்தும்' },
-  mobility: { en: '🚲 Mobility', ta: '🚲 இயக்கம்' },
-  books:    { en: '📚 Books', ta: '📚 புத்தகங்கள்' },
-  tuition:  { en: '🏫 Tuition', ta: '🏫 பயிற்சி' },
-  aid:      { en: '💰 Aid', ta: '💰 உதவி' },
-  digital:  { en: '💻 Digital', ta: '💻 டிஜிட்டல்' },
-  events:   { en: '🏆 Events', ta: '🏆 நிகழ்வுகள்' },
+const categoryLabels: Record<string, { ta: string; en: string }> = {
+  all:      { ta: 'அனைத்தும்',            en: 'All' },
+  mobility: { ta: 'மிதிவண்டி உதவி',       en: 'Mobility' },
+  tuition:  { ta: 'மாலைப் பயிற்சி',       en: 'Tuition' },
+  aid:      { ta: 'நிதியுதவி',            en: 'Aid' },
+  digital:  { ta: 'டிஜிட்டல் கற்றல்',     en: 'Digital' },
+  events:   { ta: 'போட்டிகள் & நிகழ்வுகள்', en: 'Events' },
 };
 
-// Only show filter buttons for categories that actually exist in the timeline data
-const existingCategories = new Set(timeline.map(item => item.category));
-const activeCategories = Object.entries(categoryLabels).filter(([key]) => key === 'all' || existingCategories.has(key));
+const existingCategories = new Set(timeline.map((item) => item.category));
+const activeCategories = Object.entries(categoryLabels).filter(
+  ([key]) => key === 'all' || existingCategories.has(key)
+);
 ---
 
-<section id="timeline" class="timeline-section section-pad">
-  <div class="section-container">
-    <!-- Heading -->
-    <div class="timeline-header">
-      <span class="section-eyebrow">
-        <span class="lang-en">Our Journey</span>
-        <span class="lang-ta">எங்கள் பயணம்</span>
-      </span>
-      <h2 class="section-title">
-        <span class="lang-en">Year by Year — 2018 to 2026</span>
-        <span class="lang-ta">ஆண்டு வாரியாக — 2018 முதல் 2026 வரை</span>
-      </h2>
-    </div>
+<section id="timeline" class="timeline ground-main section-band" aria-labelledby="timeline-heading">
+  <div class="wrap">
+    <header class="sec-head--row">
+      <div class="sec-head-copy">
+        <span class="t-label">
+          <span class="lang-ta">எங்கள் பயணம்</span>
+          <span class="lang-en">Chronicle 2018–2026</span>
+        </span>
+        <h2 id="timeline-heading" class="t-h2">
+          <span class="lang-ta">ஆண்டு வாரியாக — 2018 முதல் 2026 வரை</span>
+          <span class="lang-en">Year by Year — 2018 to 2026</span>
+        </h2>
+      </div>
 
-    <!-- Category Filter Buttons -->
-    <div class="timeline-filters" role="group" aria-label="Filter timeline by category">
-      {activeCategories.map(([key, label]) => (
-        <button
-          class={`filter-btn ${key === 'all' ? 'active' : ''}`}
-          data-filter={key}
-          id={`filter-${key}`}
-        >
-          <span class="lang-en">{label.en}</span>
-          <span class="lang-ta">{label.ta}</span>
-        </button>
-      ))}
-    </div>
+      <div class="sec-head-end">
+        <div class="timeline-filters" role="group" aria-label="Filter timeline by category">
+          {activeCategories.map(([key, label]) => (
+            <button
+              type="button"
+              class={`filter-btn ${key === 'all' ? 'is-active' : ''}`}
+              data-filter={key}
+              aria-pressed={key === 'all' ? 'true' : 'false'}
+            >
+              <span class="lang-ta">{label.ta}</span>
+              <span class="lang-en">{label.en}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </header>
 
-    <!-- Timeline -->
-    <div class="timeline-track" id="timeline-track">
-      {timeline.map((entry, i) => (
-        <div
-          class={`timeline-entry ${i % 2 === 0 ? 'left' : 'right'}`}
-          data-category={entry.category}
-          id={`year-${entry.year}`}
-        >
-          <!-- Year Badge (center dot) -->
-          <div class="timeline-dot">
-            <div class="timeline-dot-inner"></div>
+    <!-- Chronological Ledger -->
+    <div class="timeline-list" id="timeline-track">
+      {timeline.map((entry) => (
+        <article class="timeline-row" data-category={entry.category} id={`year-${entry.year}`}>
+          <div class="timeline-year-col">
+            <span class="timeline-year">{entry.year}</span>
+            <span class="timeline-cat">
+              <span class="lang-ta">{categoryLabels[entry.category]?.ta}</span>
+              <span class="lang-en">{categoryLabels[entry.category]?.en}</span>
+            </span>
           </div>
 
-          <!-- Card -->
-          <div class="timeline-card">
-            <div class="timeline-year-badge">{entry.year}</div>
-            <h3 class="timeline-card-title">
-              <span class="lang-en">{entry.title.en}</span>
+          <div class="timeline-body-col">
+            <h3 class="timeline-entry-title">
               <span class="lang-ta">{entry.title.ta}</span>
+              <span class="lang-en">{entry.title.en}</span>
             </h3>
-            <p class="timeline-card-desc">
-              <span class="lang-en">{entry.description.en}</span>
+            <p class="timeline-entry-desc">
               <span class="lang-ta">{entry.description.ta}</span>
+              <span class="lang-en">{entry.description.en}</span>
             </p>
+
             {entry.photos.length > 0 && (
               <div class="timeline-photos">
-                {entry.photos.map(photo => (
-                  <div class="timeline-photo-wrap">
+                {entry.photos.map((photo) => (
+                  <div class="timeline-photo-frame">
                     <img
                       src={photo.src}
-                      alt=""
-                      width="200"
+                      alt={photo.alt.en}
+                      width="240"
                       height="160"
                       loading="lazy"
+                      referrerpolicy="no-referrer"
                       class="timeline-photo"
                     />
-                    <div class="timeline-photo-overlay">
-                      <span class="lang-en">{photo.alt.en}</span>
-                      <span class="lang-ta">{photo.alt.ta}</span>
-                    </div>
                   </div>
                 ))}
               </div>
             )}
-            <span class={`timeline-category-tag cat-${entry.category}`}>
-              <span class="lang-en">{categoryLabels[entry.category]?.en.replace(/^[^\s]+\s/, '')}</span>
-              <span class="lang-ta">{categoryLabels[entry.category]?.ta.replace(/^[^\s]+\s/, '')}</span>
-            </span>
           </div>
-        </div>
+        </article>
       ))}
     </div>
-  </div>
 
-  <!-- Map Section -->
-  <div class="map-section">
-    <div class="section-container">
-      <h3 class="map-heading">
-        <span class="lang-en">Where We Work — Coimbatore & Around</span>
-        <span class="lang-ta">நாங்கள் பணியாற்றும் இடங்கள் — கோயம்புத்தூர் & சுற்றியுள்ள பகுதிகள்</span>
-      </h3>
-      <div id="trust-map" style="height: 420px; border-radius: 16px; overflow: hidden; border: 2px solid #E5E7EB;"></div>
+    <!-- Coimbatore Interactive Field Atlas -->
+    <div class="atlas-block">
+      <div class="sec-head--row atlas-head">
+        <div class="sec-head-copy">
+          <span class="t-label">
+            <span class="lang-ta">கள வரைபடம்</span>
+            <span class="lang-en">Field Atlas</span>
+          </span>
+          <h3 class="t-h3 atlas-heading">
+            <span class="lang-ta">நாங்கள் பணியாற்றும் பகுதிகள் — கோயம்புத்தூர் &amp; சுற்றுவட்டாரம்</span>
+            <span class="lang-en">Where We Work — Coimbatore &amp; Surrounding Areas</span>
+          </h3>
+        </div>
+        <p class="t-body atlas-subtext">
+          <span class="lang-ta">பட்டியலில் உள்ள எந்தப் பகுதியையும் அல்லது வரைபடப் புள்ளியையும் தேர்ந்தெடுத்துத் திட்ட விவரங்களைப் பார்க்கலாம்.</span>
+          <span class="lang-en">Select any neighborhood from the index or map marker to inspect local student programs.</span>
+        </p>
+      </div>
+
+      <div class="atlas-grid">
+        <div id="trust-map" class="trust-map" data-locations={JSON.stringify(mapLocations)}></div>
+
+        <aside class="atlas-index" aria-label="Coimbatore neighborhoods">
+          <div class="atlas-index-header">
+            <span class="lang-ta">பணிப் பகுதிகள் ({mapLocations.length})</span>
+            <span class="lang-en">Active Locations ({mapLocations.length})</span>
+          </div>
+          <div class="atlas-list" role="list">
+            {mapLocations.map((loc, idx) => (
+              <button
+                type="button"
+                class="atlas-item"
+                data-location-index={idx}
+              >
+                <span class="atlas-item-top">
+                  <span class="atlas-item-name">
+                    <span class="lang-ta">{loc.name.ta}</span>
+                    <span class="lang-en">{loc.name.en}</span>
+                  </span>
+                  <span class="atlas-item-year t-mono">{loc.year}</span>
+                </span>
+                <span class="atlas-item-prog">
+                  <span class="lang-ta">{loc.programs.ta}</span>
+                  <span class="lang-en">{loc.programs.en}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </aside>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- Leaflet JS -->
 <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-<script is:inline>
-  // Timeline filter
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const entries = document.querySelectorAll('.timeline-entry');
+<script>
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+  const entries = Array.from(document.querySelectorAll<HTMLElement>('.timeline-row'));
 
-  filterBtns.forEach(btn => {
+  filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-filter');
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      const filter = btn.dataset.filter || 'all';
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
 
-      entries.forEach(entry => {
-        const cat = entry.getAttribute('data-category');
-        if (filter === 'all' || cat === filter) {
-          entry.style.display = '';
-          entry.style.opacity = '0';
-          requestAnimationFrame(() => {
-            entry.style.transition = 'opacity 0.4s ease';
-            entry.style.opacity = '1';
-          });
-        } else {
-          entry.style.display = 'none';
-        }
+      entries.forEach((entry) => {
+        const cat = entry.dataset.category;
+        entry.hidden = filter !== 'all' && cat !== filter;
       });
     });
   });
 
-  // Map initialisation (delayed to avoid blocking render)
-  setTimeout(() => {
-    if (typeof L === 'undefined') return;
-    
-    const map = L.map('trust-map').setView([11.0168, 76.9558], 11);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors',
-      maxZoom: 18,
-    }).addTo(map);
+  // Bilingual Leaflet Field Atlas initialization
+  const mapEl = document.getElementById('trust-map');
+  const atlasItems = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-location-index]'));
 
-    const locations = [
-      { name: 'Veeriyampalayam', lat: 11.0524, lng: 77.0437, programs: ['Bicycles'], year: '2020' },
-      { name: 'Singanallur / Rangapuram', lat: 11.0000, lng: 77.0280, programs: ['Books', 'Bags', 'Bicycles'], year: '2020, 2022' },
-      { name: 'Nalli Chetti Palayam, Annur', lat: 11.2400, lng: 77.1000, programs: ['Evening Tuition'], year: '2025' },
-      { name: 'Madukkarai Market', lat: 10.9000, lng: 76.9000, programs: ['Competitions'], year: '2026' },
-      { name: 'Uppilipalayam', lat: 11.0450, lng: 77.0200, programs: ['Digital Access'], year: '2022' },
-      { name: 'Nehru Nagar, Palakkara', lat: 11.0600, lng: 77.0650, programs: ['Financial Aid'], year: '2021' },
-      { name: 'Guniyamuthur', lat: 11.0200, lng: 76.9300, programs: ['Evening Tuition'], year: '2025' },
-      { name: 'Thirumurthi Nagar', lat: 11.0350, lng: 77.0500, programs: ['Evening Tuition'], year: '2025' },
-      { name: 'Aathupalayam, Karumbukadai', lat: 11.0150, lng: 77.0100, programs: ['Evening Tuition'], year: '2025' },
-    ];
+  if (mapEl) {
+    const raw = mapEl.dataset.locations || '[]';
+    const locations: Array<{
+      name: { ta: string; en: string };
+      lat: number;
+      lng: number;
+      programs: { ta: string; en: string };
+      year: string;
+    }> = JSON.parse(raw);
 
-    const customIcon = L.divIcon({
-      html: '<div style="background:#C2410C;width:14px;height:14px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3)"></div>',
-      className: '',
-      iconSize: [14, 14],
-      iconAnchor: [7, 7],
+    const markers: Array<{ marker: any; loc: (typeof locations)[number] }> = [];
+    let mapInstance: any = null;
+
+    function renderPopupHtml(loc: (typeof locations)[number], lang: string) {
+      const isTa = lang !== 'en';
+      const title = isTa ? loc.name.ta : loc.name.en;
+      const prog = isTa ? loc.programs.ta : loc.programs.en;
+      const yearPrefix = isTa ? 'ஆண்டு:' : 'Year:';
+      return `<div style="font-family:'Hanken Grotesk','Noto Sans Tamil',sans-serif;min-width:170px;line-height:1.5">
+        <strong style="color:#1d2530;font-size:0.92rem;font-weight:600">${title}</strong><br/>
+        <span style="color:#5a6270;font-size:0.82rem">${prog}</span><br/>
+        <span style="color:#2c5877;font-size:0.8rem;font-weight:600">${yearPrefix} ${loc.year}</span>
+      </div>`;
+    }
+
+    function initMap() {
+      const L = (window as any).L;
+      if (!L || mapEl.dataset.initialized === 'true') return;
+      mapEl.dataset.initialized = 'true';
+
+      mapInstance = L.map('trust-map', { scrollWheelZoom: false }).setView([11.03, 77.01], 11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18,
+      }).addTo(mapInstance);
+
+      const customIcon = L.divIcon({
+        html: '<div style="background:#2c5877;width:14px;height:14px;border-radius:50%;border:3px solid #ffffff;box-shadow:0 2px 6px rgba(29,37,48,0.35)"></div>',
+        className: '',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+      });
+
+      const currentLang = document.documentElement.getAttribute('data-lang') || 'ta';
+      locations.forEach((loc, idx) => {
+        const marker = L.marker([loc.lat, loc.lng], { icon: customIcon }).addTo(mapInstance);
+        marker.bindPopup(renderPopupHtml(loc, currentLang), { maxWidth: 240 });
+        marker.on('click', () => {
+          atlasItems.forEach((item, i) => item.classList.toggle('is-active', i === idx));
+        });
+        markers.push({ marker, loc });
+      });
+    }
+
+    atlasItems.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.locationIndex);
+        atlasItems.forEach((item, i) => item.classList.toggle('is-active', i === idx));
+        const target = markers[idx];
+        if (mapInstance && target) {
+          mapInstance.flyTo([target.loc.lat, target.loc.lng], 13, { duration: 0.6 });
+          target.marker.openPopup();
+        }
+      });
     });
 
-    locations.forEach(loc => {
-      const marker = L.marker([loc.lat, loc.lng], { icon: customIcon }).addTo(map);
-      marker.bindPopup(`
-        <div style="font-family:Lato,sans-serif;min-width:160px">
-          <strong style="color:#C2410C;font-size:0.95rem">${loc.name}</strong>
-          <br/><span style="color:#6B7280;font-size:0.82rem">${loc.programs.join(', ')}</span>
-          <br/><span style="color:#1E3A8A;font-size:0.82rem;font-weight:600">Year: ${loc.year}</span>
-        </div>
-      `, { maxWidth: 220 });
+    window.addEventListener('nanre:langchange', (e: Event) => {
+      const lang = (e as CustomEvent)?.detail?.lang || 'ta';
+      markers.forEach(({ marker, loc }) => {
+        marker.setPopupContent(renderPopupHtml(loc, lang));
+      });
     });
-  }, 800);
+
+    window.setTimeout(initMap, 450);
+  }
 </script>
 
 <style>
-  .timeline-section {
-    background: white;
-  }
-
-  .timeline-header {
-    text-align: center;
-    max-width: 600px;
-    margin: 0 auto 2.5rem;
-  }
-
-  /* Filters */
   .timeline-filters {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    justify-content: center;
-    margin-bottom: 3.5rem;
+    gap: 4px;
+    background: var(--p-surface);
+    padding: 4px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
   }
 
   .filter-btn {
-    padding: 0.5rem 1.2rem;
-    border-radius: 100px;
-    border: 1.5px solid #E5E7EB;
-    background: white;
-    color: #374151;
-    font-size: 0.88rem;
-    font-weight: 600;
+    border: none;
+    background: transparent;
+    color: var(--p-muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 14px;
+    min-height: 44px;
+    border-radius: var(--r-sm);
     cursor: pointer;
-    transition: all 0.2s ease;
-    font-family: 'Lato', 'Noto Sans Tamil', sans-serif;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
   }
 
   .filter-btn:hover {
-    border-color: #C2410C;
-    color: #C2410C;
+    color: var(--p-ink);
   }
 
-  .filter-btn.active {
-    background: #C2410C;
-    border-color: #C2410C;
-    color: white;
+  .filter-btn.is-active {
+    background: var(--p-action);
+    color: var(--p-action-ink);
   }
 
-  /* Timeline Track */
-  .timeline-track {
-    position: relative;
-    max-width: 900px;
-    margin: 0 auto;
+  /* Chronological Rows */
+  .timeline-list {
+    border-top: 1px solid var(--line-strong);
   }
 
-  /* Vertical Spine */
-  .timeline-track::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 3px;
-    background: linear-gradient(to bottom, #C2410C, #1E3A8A);
-    border-radius: 3px;
+  .timeline-row {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 36px;
+    padding-block: 32px;
+    border-bottom: 1px solid var(--line);
   }
 
-  /* Entry */
-  .timeline-entry {
+  .timeline-row[hidden] {
+    display: none;
+  }
+
+  .timeline-year-col {
     display: flex;
-    align-items: flex-start;
-    margin-bottom: 3.5rem;
-    position: relative;
+    flex-direction: column;
+    gap: 6px;
   }
 
-  .timeline-entry.left {
-    flex-direction: row-reverse;
+  .timeline-year {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 1.4vw + 22px, 36px);
+    font-weight: 400;
+    color: var(--p-ink);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
   }
 
-  .timeline-entry.left .timeline-card {
-    margin-right: 3rem;
-    text-align: left;
+  .timeline-cat {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-accent);
   }
 
-  .timeline-entry.right .timeline-card {
-    margin-left: 3rem;
+  .timeline-body-col {
+    min-width: 0;
   }
 
-  /* Dot */
-  .timeline-dot {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
-    top: 1.5rem;
+  .timeline-entry-title {
+    font-family: var(--font-display);
+    font-size: var(--t-card);
+    font-weight: 500;
+    color: var(--p-ink);
+    margin-bottom: 8px;
+    line-height: 1.35;
+    letter-spacing: -0.012em;
   }
 
-  .timeline-dot-inner {
-    width: 20px;
-    height: 20px;
-    background: #C2410C;
-    border: 4px solid white;
-    border-radius: 50%;
-    box-shadow: 0 0 0 2px #C2410C;
-    transition: transform 0.3s ease;
+  :global(html[data-lang='ta']) .timeline-entry-title {
+    letter-spacing: 0;
+    font-size: 18px;
+    line-height: 1.45;
   }
 
-  .timeline-entry:hover .timeline-dot-inner {
-    transform: scale(1.4);
+  .timeline-entry-desc {
+    font-size: 15.5px;
+    color: var(--p-muted);
+    line-height: 1.68;
+    max-width: 68ch;
   }
 
-  /* Card */
-  .timeline-card {
-    background: white;
-    border: 1px solid #E5E7EB;
-    border-radius: 16px;
-    padding: 1.75rem;
-    width: calc(50% - 3rem);
-    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-    transition: all 0.3s ease;
-    position: relative;
-  }
-
-  .timeline-card::before {
-    content: '';
-    position: absolute;
-    top: 1.75rem;
-    width: 0;
-    height: 0;
-    border-top: 10px solid transparent;
-    border-bottom: 10px solid transparent;
-  }
-
-  .timeline-entry.left .timeline-card::before {
-    right: -18px;
-    border-left: 18px solid white;
-  }
-
-  .timeline-entry.right .timeline-card::before {
-    left: -18px;
-    border-right: 18px solid white;
-  }
-
-  .timeline-card:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border-color: #D1D5DB;
-  }
-
-  .timeline-year-badge {
-    display: inline-block;
-    color: #C2410C;
-    font-size: 1rem;
-    font-weight: 800;
-    margin-bottom: 0.85rem;
-    letter-spacing: 0.05em;
-  }
-
-  .timeline-card-title {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #1C1917;
-    margin-bottom: 0.75rem;
-    line-height: 1.3;
-  }
-
-  .timeline-card-desc {
-    font-size: 0.9rem;
-    color: #6B7280;
-    line-height: 1.7;
-    margin-bottom: 1rem;
-  }
-
-  /* Photos */
   .timeline-photos {
     display: flex;
-    gap: 0.5rem;
     flex-wrap: wrap;
-    margin-bottom: 1rem;
+    gap: 12px;
+    margin-top: 18px;
   }
 
-  .timeline-photo-wrap {
-    position: relative;
-    width: 100px;
-    height: 80px;
-    border-radius: 8px;
+  .timeline-photo-frame {
+    width: 210px;
+    border-radius: var(--r-md);
     overflow: hidden;
-    flex-shrink: 0;
+    background: var(--p-surface);
   }
 
   .timeline-photo {
     width: 100%;
-    height: 100%;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    display: block;
   }
 
-  .timeline-photo-wrap:hover .timeline-photo {
-    transform: scale(1.08);
+  /* Coimbatore Field Atlas */
+  .atlas-block {
+    margin-top: 64px;
   }
 
-  .timeline-photo-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(transparent 40%, rgba(0,0,0,0.6));
+  .atlas-head {
+    margin-bottom: 24px;
+  }
+
+  .atlas-subtext {
+    max-width: 48ch;
+  }
+
+  .atlas-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--p-card);
+  }
+
+  .trust-map {
+    height: 440px;
+    width: 100%;
+    z-index: 1;
+  }
+
+  .atlas-index {
+    border-left: 1px solid var(--line);
     display: flex;
-    align-items: flex-end;
-    padding: 0.3rem;
-    font-size: 0.65rem;
-    color: white;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    flex-direction: column;
+    max-height: 440px;
+    background: var(--p-card);
+    min-width: 0;
   }
 
-  .timeline-photo-wrap:hover .timeline-photo-overlay {
-    opacity: 1;
+  .atlas-index-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-ink);
+    background: var(--p-surface);
   }
 
-  /* Category tag */
-  .timeline-category-tag {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #6B7280;
-    padding: 0.2rem 0;
+  .atlas-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
   }
 
-  /* Map */
-  .map-section {
-    background: #F9FAFB;
-    padding-block: 3.5rem;
-    margin-top: 3rem;
+  .atlas-item {
+    text-align: left;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    padding: 14px 18px;
+    min-height: 48px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: background-color var(--dur) var(--ease);
   }
 
-  .map-heading {
-    font-family: 'Playfair Display', 'Noto Serif Tamil', serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #1C1917;
-    text-align: center;
-    margin-bottom: 1.5rem;
+  .atlas-item:last-child {
+    border-bottom: none;
   }
 
-  /* Mobile */
-  @media (max-width: 768px) {
-    .timeline-track::before {
-      left: 20px;
+  .atlas-item:hover {
+    background: var(--p-bg);
+  }
+
+  .atlas-item.is-active {
+    background: var(--p-inv-bg);
+    color: var(--p-inv-ink);
+  }
+
+  .atlas-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .atlas-item-name {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--p-ink);
+  }
+
+  .atlas-item.is-active .atlas-item-name {
+    color: var(--p-inv-ink);
+  }
+
+  .atlas-item-year {
+    font-size: 12px;
+    color: var(--p-accent);
+    flex-shrink: 0;
+  }
+
+  .atlas-item.is-active .atlas-item-year {
+    color: var(--p-inv-muted);
+  }
+
+  .atlas-item-prog {
+    font-size: 13px;
+    color: var(--p-muted);
+    line-height: 1.45;
+  }
+
+  .atlas-item.is-active .atlas-item-prog {
+    color: var(--p-inv-muted);
+  }
+
+  @media (max-width: 960px) {
+    .atlas-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .timeline-entry,
-    .timeline-entry.left {
-      flex-direction: row;
-    }
-
-    .timeline-dot {
-      left: 20px;
-      top: 1.5rem;
-    }
-
-    .timeline-card,
-    .timeline-entry.left .timeline-card,
-    .timeline-entry.right .timeline-card {
-      width: calc(100% - 60px);
-      margin-left: 55px;
-      margin-right: 0;
-    }
-
-    .timeline-entry.left .timeline-card::before,
-    .timeline-entry.right .timeline-card::before {
-      left: -18px;
-      right: auto;
-      border-right: 18px solid white;
+    .atlas-index {
       border-left: none;
+      border-top: 1px solid var(--line);
+      max-height: 300px;
     }
   }
 
-  @media (max-width: 480px) {
-    .timeline-photo-wrap { width: 80px; height: 65px; }
-    .timeline-card { padding: 1.25rem; }
+  @media (max-width: 767px) {
+    .timeline-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding-block: 24px;
+    }
+
+    .timeline-year-col {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .timeline-photo-frame {
+      width: calc(50% - 6px);
+      max-width: 180px;
+    }
+
+    .trust-map {
+      height: 320px;
+    }
   }
 </style>

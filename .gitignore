@@ -1,5 +1,7 @@
 node_modules/
 .DS_Store
+.playwright-cli/
+.taste-skill/
 nanre-sei-website/node_modules/
 nanre-sei-website/dist/
 nanre-sei-website/.astro/

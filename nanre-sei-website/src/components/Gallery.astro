@@ -1,342 +1,444 @@
 ---
 // src/components/Gallery.astro
 import { siteConfig } from '../config/site';
-const { gallery, galleryCategories } = siteConfig;
+const { gallery, contact } = siteConfig;
+const INITIAL_VISIBLE = 9;
 ---
 
-<section id="gallery" class="gallery-section section-pad">
-  <div class="section-container">
-    <!-- Breadcrumb -->
-    <nav class="gallery-breadcrumb" aria-label="Breadcrumb">
-      <span class="lang-en">Home &rsaquo; Gallery</span>
-      <span class="lang-ta">முகப்பு &rsaquo; படங்கள்</span>
-    </nav>
-
-    <!-- Heading -->
-    <div class="gallery-header">
-      <h2 class="section-title">
-        <span class="lang-en">Gallery</span>
-        <span class="lang-ta">படங்கள்</span>
-      </h2>
-
-      <!-- Photo / Video toggle tabs -->
-      <div class="gallery-tabs" role="tablist">
-        <button class="gallery-tab active" data-tab="photo" role="tab" id="tab-photo">
-          <span class="lang-en">📷 Photo Gallery</span>
-          <span class="lang-ta">📷 புகைப்பட தொகுப்பு</span>
-        </button>
-        <button class="gallery-tab" data-tab="video" role="tab" id="tab-video">
-          <span class="lang-en">🎬 Video Gallery</span>
-          <span class="lang-ta">🎬 வீடியோ தொகுப்பு</span>
-        </button>
+<section id="gallery" class="gallery ground-surface section-band" aria-labelledby="gallery-heading">
+  <div class="wrap">
+    <header class="sec-head--row">
+      <div class="sec-head-copy">
+        <span class="t-label">
+          <span class="lang-ta">களக் காட்சிகள்</span>
+          <span class="lang-en">Documentary Archive</span>
+        </span>
+        <h2 id="gallery-heading" class="t-h2">
+          <span class="lang-ta">நிகழ்வுப் புகைப்படங்கள்</span>
+          <span class="lang-en">Photo &amp; Event Archive</span>
+        </h2>
       </div>
-    </div>
 
-    <!-- Photo tab content -->
-    <div id="gallery-photo-content">
+      <div class="sec-head-end">
+        <div class="gallery-tabs" role="tablist" aria-label="Gallery media type">
+          <button
+            type="button"
+            class="gallery-tab is-active"
+            data-tab="photo"
+            role="tab"
+            id="tab-photo"
+            aria-selected="true"
+            aria-controls="gallery-photo-content"
+          >
+            <span class="lang-ta">புகைப்படங்கள் ({gallery.length})</span>
+            <span class="lang-en">Photos ({gallery.length})</span>
+          </button>
+          <button
+            type="button"
+            class="gallery-tab"
+            data-tab="video"
+            role="tab"
+            id="tab-video"
+            aria-selected="false"
+            aria-controls="gallery-video-content"
+          >
+            <span class="lang-ta">வீடியோக்கள்</span>
+            <span class="lang-en">Videos</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
-      <!-- Image Grid -->
-      <div class="gallery-grid" id="gallery-grid">
+    <!-- Tight Photo Wall (Unobstructed Thumbnails; Captions Inside Lightbox) -->
+    <div id="gallery-photo-content" role="tabpanel" aria-labelledby="tab-photo">
+      <div class="gallery-grid" id="gallery-grid" data-initial={INITIAL_VISIBLE}>
         {gallery.map((item, i) => (
-          <div
-            class="gallery-card"
-            data-category={item.category}
-            style={`animation-delay: ${i * 0.06}s`}
+          <button
+            type="button"
+            class={`gallery-tile ${i === 0 ? 'gallery-tile-lead' : ''}`}
+            data-gallery-index={i}
+            data-src={item.src}
+            data-caption-ta={item.caption.ta}
+            data-caption-en={item.caption.en}
+            aria-label={`${item.caption.en} (${i + 1})`}
+            hidden={i >= INITIAL_VISIBLE}
           >
             <img
               src={item.src}
-              alt=""
-              width="400"
-              height="300"
+              alt={item.caption.en}
+              width="480"
+              height="360"
               loading="lazy"
-              class="gallery-card-img"
+              referrerpolicy="no-referrer"
+              class="gallery-img"
             />
-          </div>
+          </button>
         ))}
       </div>
+
+      {gallery.length > INITIAL_VISIBLE && (
+        <div class="gallery-more">
+          <button type="button" id="gallery-load-more" class="btn btn--secondary">
+            <span class="lang-ta">மேலும் புகைப்படங்களைக் காண்க</span>
+            <span class="lang-en">Load More Photos</span>
+          </button>
+          <span class="gallery-count t-mono" id="gallery-count-note">
+            <span class="lang-ta">{INITIAL_VISIBLE} / {gallery.length} படங்கள் காட்டப்படுகின்றன</span>
+            <span class="lang-en">Showing {INITIAL_VISIBLE} of {gallery.length} photos</span>
+          </span>
+        </div>
+      )}
     </div>
 
-    <!-- Video tab content (placeholder) -->
-    <div id="gallery-video-content" style="display:none">
-      <div class="video-placeholder">
-        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="23 7 16 12 23 17 23 7"></polygon>
-          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-        </svg>
-        <p class="lang-en">Videos coming soon. Follow us on Facebook for event videos.</p>
-        <p class="lang-ta">வீடியோக்கள் விரைவில் வருகின்றன. நிகழ்வு வீடியோக்களுக்கு Facebook இல் எங்களைப் பின்தொடருங்கள்.</p>
-        <a href={siteConfig.contact.facebook} target="_blank" rel="noopener" class="btn-facebook">
-          Follow on Facebook
+    <!-- Video Tab Panel -->
+    <div id="gallery-video-content" role="tabpanel" aria-labelledby="tab-video" hidden>
+      <div class="video-empty">
+        <h3 class="t-h3 video-empty-title">
+          <span class="lang-ta">நிகழ்வு வீடியோக்கள் விரைவில் இணைக்கப்படும்</span>
+          <span class="lang-en">Event Videos Coming Soon</span>
+        </h3>
+        <p class="t-body video-empty-desc">
+          <span class="lang-ta">எங்கள் சமீபத்திய நிகழ்வு வீடியோக்கள் மற்றும் மாணவர் கலை நிகழ்ச்சிகளை ஃபேஸ்புக் பக்கத்தில் காணலாம்.</span>
+          <span class="lang-en">Watch our recent student programs and cultural competitions directly on our Facebook page.</span>
+        </p>
+        <a href={contact.facebook} target="_blank" rel="noopener" class="btn btn--primary">
+          <span class="lang-ta">ஃபேஸ்புக்கில் பார்க்க</span>
+          <span class="lang-en">Visit Facebook Page</span>
+          <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
   </div>
 
-  <!-- Lightbox -->
-  <div id="gallery-lightbox" class="lightbox" style="display:none" aria-hidden="true">
-    <button class="lightbox-close" id="lightbox-close" aria-label="Close lightbox">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+  <!-- Accessible Dark Slate Lightbox -->
+  <div
+    id="gallery-lightbox"
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Image viewer"
+    hidden
+  >
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close image viewer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
     </button>
-    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous image">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous image">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
     </button>
-    <img id="lightbox-img" src="" alt="Expanded gallery view" />
-    <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next image">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" alt="Expanded gallery photo" />
+      <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+    </figure>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next image">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
     </button>
   </div>
 </section>
 
-<script is:inline>
-  // Photo / Video tab toggle
-  document.getElementById('tab-photo')?.addEventListener('click', () => {
-    document.getElementById('gallery-photo-content').style.display = '';
-    document.getElementById('gallery-video-content').style.display = 'none';
-    document.getElementById('tab-photo').classList.add('active');
-    document.getElementById('tab-video').classList.remove('active');
+<script>
+  const tabPhoto = document.getElementById('tab-photo');
+  const tabVideo = document.getElementById('tab-video');
+  const photoPanel = document.getElementById('gallery-photo-content');
+  const videoPanel = document.getElementById('gallery-video-content');
+
+  function selectTab(tab: 'photo' | 'video') {
+    const isPhoto = tab === 'photo';
+    tabPhoto?.classList.toggle('is-active', isPhoto);
+    tabPhoto?.setAttribute('aria-selected', String(isPhoto));
+    tabVideo?.classList.toggle('is-active', !isPhoto);
+    tabVideo?.setAttribute('aria-selected', String(!isPhoto));
+    if (photoPanel) photoPanel.hidden = !isPhoto;
+    if (videoPanel) videoPanel.hidden = isPhoto;
+  }
+
+  tabPhoto?.addEventListener('click', () => selectTab('photo'));
+  tabVideo?.addEventListener('click', () => selectTab('video'));
+
+  // Progressive Load More
+  const allTiles = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery-tile'));
+  const loadMoreBtn = document.getElementById('gallery-load-more');
+  const countNote = document.getElementById('gallery-count-note');
+  const grid = document.getElementById('gallery-grid');
+  let visibleCount = Number(grid?.dataset.initial || 9);
+
+  loadMoreBtn?.addEventListener('click', () => {
+    visibleCount = Math.min(visibleCount + 16, allTiles.length);
+    allTiles.forEach((tile, idx) => {
+      tile.hidden = idx >= visibleCount;
+    });
+
+    if (countNote) {
+      const taSpan = countNote.querySelector('.lang-ta');
+      const enSpan = countNote.querySelector('.lang-en');
+      if (taSpan) taSpan.textContent = `${visibleCount} / ${allTiles.length} படங்கள் காட்டப்படுகின்றன`;
+      if (enSpan) enSpan.textContent = `Showing ${visibleCount} of ${allTiles.length} photos`;
+    }
+
+    if (visibleCount >= allTiles.length && loadMoreBtn) {
+      loadMoreBtn.hidden = true;
+    }
   });
 
-  document.getElementById('tab-video')?.addEventListener('click', () => {
-    document.getElementById('gallery-photo-content').style.display = 'none';
-    document.getElementById('gallery-video-content').style.display = '';
-    document.getElementById('tab-video').classList.add('active');
-    document.getElementById('tab-photo').classList.remove('active');
-  });
-
-  // Lightbox logic
+  // Accessible Lightbox
   const lightbox = document.getElementById('gallery-lightbox');
-  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const lightboxCaption = document.getElementById('lightbox-caption');
   const btnClose = document.getElementById('lightbox-close');
   const btnPrev = document.getElementById('lightbox-prev');
   const btnNext = document.getElementById('lightbox-next');
-  let currentImages = [];
   let currentIndex = 0;
 
-  document.getElementById('gallery-grid')?.addEventListener('click', (e) => {
-    const card = e.target.closest('.gallery-card');
-    if (card) {
-      currentImages = Array.from(document.querySelectorAll('.gallery-card')).filter(c => c.style.display !== 'none');
-      currentIndex = currentImages.indexOf(card);
-      if (currentIndex !== -1) {
-        lightboxImg.src = card.querySelector('img').src;
-        lightbox.style.display = 'flex';
-        lightbox.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-      }
-    }
-  });
+  function openLightbox(index: number) {
+    currentIndex = index;
+    updateLightbox();
+    if (lightbox) lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
 
-  function updateLightboxImage() {
-    if (currentImages.length > 0 && currentIndex >= 0) {
-      lightboxImg.src = currentImages[currentIndex].querySelector('img').src;
+  function updateLightbox() {
+    const tile = allTiles[currentIndex];
+    if (!tile || !lightboxImg) return;
+    lightboxImg.src = tile.dataset.src || '';
+    const lang = document.documentElement.getAttribute('data-lang') || 'ta';
+    const caption = lang === 'en' ? tile.dataset.captionEn : tile.dataset.captionTa;
+    if (lightboxCaption) {
+      lightboxCaption.textContent = `${caption || ''} (${currentIndex + 1} / ${allTiles.length})`;
     }
   }
 
-  function hideLightbox() {
-    lightbox.style.display = 'none';
-    lightbox.setAttribute('aria-hidden', 'true');
+  function closeLightbox() {
+    if (lightbox) lightbox.hidden = true;
     document.body.style.overflow = '';
   }
 
-  btnClose?.addEventListener('click', hideLightbox);
-  lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) hideLightbox(); });
+  allTiles.forEach((tile, idx) => {
+    tile.addEventListener('click', () => openLightbox(idx));
+  });
+
+  btnClose?.addEventListener('click', closeLightbox);
+  lightbox?.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
 
   btnPrev?.addEventListener('click', () => {
-    currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
-    updateLightboxImage();
+    currentIndex = (currentIndex - 1 + allTiles.length) % allTiles.length;
+    updateLightbox();
   });
 
   btnNext?.addEventListener('click', () => {
-    currentIndex = (currentIndex + 1) % currentImages.length;
-    updateLightboxImage();
+    currentIndex = (currentIndex + 1) % allTiles.length;
+    updateLightbox();
   });
 
   document.addEventListener('keydown', (e) => {
-    if (lightbox?.style.display === 'flex') {
-      if (e.key === 'Escape') hideLightbox();
-      if (e.key === 'ArrowLeft') btnPrev.click();
-      if (e.key === 'ArrowRight') btnNext.click();
+    if (lightbox && !lightbox.hidden) {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') btnPrev?.click();
+      if (e.key === 'ArrowRight') btnNext?.click();
     }
   });
 </script>
 
 <style>
-  .gallery-section {
-    background: #F9FAFB;
-  }
-
-  .gallery-breadcrumb {
-    font-size: 0.82rem;
-    color: #6B7280;
-    margin-bottom: 1.25rem;
-    font-weight: 500;
-  }
-
-  .gallery-header {
-    text-align: center;
-    margin-bottom: 2rem;
-  }
-
-  /* Tabs */
   .gallery-tabs {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: center;
-    margin-top: 1.25rem;
-    flex-wrap: wrap;
+    display: inline-flex;
+    background: var(--p-bg);
+    padding: 4px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--line);
+    gap: 4px;
   }
 
   .gallery-tab {
-    padding: 0.6rem 1.5rem;
-    border-radius: 8px;
-    border: 2px solid #E5E7EB;
-    background: white;
-    color: #6B7280;
-    font-size: 0.9rem;
-    font-weight: 700;
+    border: none;
+    background: transparent;
+    color: var(--p-muted);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    min-height: 44px;
+    border-radius: var(--r-sm);
     cursor: pointer;
-    transition: all 0.2s ease;
-    font-family: 'Lato', 'Noto Sans Tamil', sans-serif;
+    white-space: nowrap;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
   }
 
-  .gallery-tab.active {
-    background: #C2410C;
-    border-color: #C2410C;
-    color: white;
+  .gallery-tab.is-active {
+    background: var(--p-action);
+    color: var(--p-action-ink);
   }
 
-  .gallery-tab:not(.active):hover {
-    border-color: #C2410C;
-    color: #C2410C;
-  }
-
-
-  /* Grid — ViswaSanthi style */
   .gallery-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
   }
 
-  .gallery-card {
+  .gallery-tile {
     position: relative;
-    border-radius: 12px;
+    padding: 0;
+    border: none;
+    border-radius: var(--r-md);
     overflow: hidden;
-    aspect-ratio: 4/3;
+    aspect-ratio: 4 / 3;
     cursor: pointer;
-    animation: fadeInUp 0.5s ease both;
+    background: var(--p-bg);
+    display: block;
+    width: 100%;
   }
 
-  .gallery-card-img {
+  .gallery-tile-lead {
+    grid-column: span 2;
+    grid-row: span 2;
+    aspect-ratio: auto;
+  }
+
+  .gallery-tile[hidden] {
+    display: none;
+  }
+
+  .gallery-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.45s ease;
+    transition: transform 0.35s var(--ease);
   }
 
-  .gallery-card:hover .gallery-card-img {
-    transform: scale(1.05);
+  .gallery-tile:hover .gallery-img,
+  .gallery-tile:focus-visible .gallery-img {
+    transform: scale(1.03);
   }
 
-  /* Lightbox */
+  .gallery-more {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gallery-count {
+    font-size: 13px;
+    color: var(--p-muted);
+  }
+
+  .video-empty {
+    background: var(--p-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 48px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .video-empty-desc {
+    max-width: 48ch;
+    margin-bottom: 8px;
+  }
+
+  /* Dark Slate Lightbox */
   .lightbox {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: rgba(0, 0, 0, 0.95);
+    background: rgba(29, 37, 48, 0.95);
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 24px;
   }
-  
-  .lightbox img {
-    max-width: 90%;
-    max-height: 90vh;
-    border-radius: 6px;
-    box-shadow: 0 4px 30px rgba(0,0,0,0.5);
-    user-select: none;
+
+  .lightbox[hidden] {
+    display: none;
   }
-  
-  .lightbox-close {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    background: rgba(255,255,255,0.1);
-    border: none;
-    color: white;
-    cursor: pointer;
-    padding: 0.75rem;
-    border-radius: 50%;
-    backdrop-filter: blur(4px);
-    transition: background 0.2s;
+
+  .lightbox-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    max-width: 88vw;
   }
-  
-  .lightbox-close:hover { background: rgba(255,255,255,0.25); }
-  
+
+  .lightbox-figure img {
+    max-width: 100%;
+    max-height: 78vh;
+    border-radius: var(--r-md);
+    display: block;
+  }
+
+  .lightbox-caption {
+    color: var(--p-inv-ink);
+    font-size: 14.5px;
+    text-align: center;
+  }
+
+  .lightbox-close,
   .lightbox-nav {
     position: absolute;
+    background: rgba(243, 241, 236, 0.12);
+    border: 1px solid rgba(243, 241, 236, 0.22);
+    color: var(--p-inv-ink);
+    cursor: pointer;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  .lightbox-close:hover,
+  .lightbox-nav:hover {
+    background: rgba(243, 241, 236, 0.24);
+  }
+
+  .lightbox-close {
+    top: 20px;
+    right: 20px;
+  }
+
+  .lightbox-nav {
     top: 50%;
     transform: translateY(-50%);
-    background: rgba(255,255,255,0.1);
-    border: none;
-    color: white;
-    padding: 1rem;
-    cursor: pointer;
-    border-radius: 50%;
-    backdrop-filter: blur(4px);
-    transition: background 0.2s;
-  }
-  
-  .lightbox-nav:hover { background: rgba(255,255,255,0.25); }
-  .lightbox-prev { left: 1.5rem; }
-  .lightbox-next { right: 1.5rem; }
-
-  /* Video placeholder */
-  .video-placeholder {
-    text-align: center;
-    padding: 5rem 2rem;
-    color: #6B7280;
   }
 
-  .video-placeholder p {
-    margin: 1.5rem 0 0.5rem;
-    font-size: 1rem;
-    max-width: 400px;
-    margin-inline: auto;
-    line-height: 1.7;
-  }
-
-  .btn-facebook {
-    display: inline-block;
-    margin-top: 1.25rem;
-    background: #1877F2;
-    color: white;
-    padding: 0.7rem 1.75rem;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 700;
-    transition: all 0.2s ease;
-  }
-
-  .btn-facebook:hover {
-    background: #0f5ec9;
-    transform: translateY(-2px);
-  }
+  .lightbox-prev { left: 20px; }
+  .lightbox-next { right: 20px; }
 
   @media (max-width: 1023px) {
-    .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+    .gallery-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .gallery-tile-lead {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
   }
 
-  @media (max-width: 768px) {
-    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
-  }
+  @media (max-width: 639px) {
+    .gallery-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
 
-  @media (max-width: 480px) {
-    .gallery-grid { grid-template-columns: 1fr; gap: 0.75rem; }
-    .lightbox-nav { padding: 0.5rem; }
-    .lightbox-prev { left: 0.5rem; }
-    .lightbox-next { right: 0.5rem; }
-    .lightbox-close { top: 1rem; right: 1rem; padding: 0.5rem; }
+    .gallery-tile-lead {
+      grid-column: span 2;
+      grid-row: span 1;
+      aspect-ratio: 16 / 10;
+    }
   }
 </style>
