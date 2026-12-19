@@ -6,10 +6,16 @@ import {
   buildUpiLink,
   buildReceiptMailto,
   buildWhatsAppReceiptLink,
+  buildWhatsAppBankDetailsLink,
+  buildBankDetailsMailto,
+  formatWhatsAppDisplay,
 } from '../utils/donation';
 
 const { donate, contact, has80G, registrationNo } = siteConfig;
 const defaultTier = donate.tiers.find((t) => t.recommended) ?? donate.tiers[0];
+const defaultFormattedAmount = formatINR(defaultTier.amount);
+const whatsappDisplay = formatWhatsAppDisplay(contact.whatsapp);
+
 const initialUpiHref = buildUpiLink({
   upiId: donate.upiId,
   payeeName: donate.accountName,
@@ -24,6 +30,18 @@ const initialMailtoHref = buildReceiptMailto({
 });
 const initialWhatsAppHref = buildWhatsAppReceiptLink({
   whatsapp: contact.whatsapp,
+  amount: defaultTier.amount,
+  tierTitle: defaultTier.title.en,
+  frequency: 'one-time',
+});
+const initialWhatsAppBankHref = buildWhatsAppBankDetailsLink({
+  whatsapp: contact.whatsapp,
+  amount: defaultTier.amount,
+  tierTitle: defaultTier.title.en,
+  frequency: 'one-time',
+});
+const initialBankMailtoHref = buildBankDetailsMailto({
+  email: contact.email,
   amount: defaultTier.amount,
   tierTitle: defaultTier.title.en,
   frequency: 'one-time',
@@ -65,17 +83,17 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     </header>
 
     <div class="donation-grid" data-reveal-stagger>
-      <!-- Left Column: Giving Tiers & Custom Contribution -->
+      <!-- Left Column: Unified Live Amount Field + Giving Tiers -->
       <div class="tiers-column" data-reveal>
         <div class="tiers-toolbar">
           <div class="tiers-label-group">
             <h3 class="t-h3 column-heading">
-              <span class="lang-ta">நன்கொடை நிலையைத் தேர்ந்தெடுக்கவும்</span>
-              <span class="lang-en">Choose a Giving Tier</span>
+              <span class="lang-ta">நன்கொடைத் தொகையைத் தேர்ந்தெடுக்கவும்</span>
+              <span class="lang-en">Choose Your Contribution</span>
             </h3>
             <p class="column-subtext">
-              <span class="lang-ta">கீழே உள்ள உதவிகளில் ஒன்றைத் தேர்ந்தெடுக்கவும் அல்லது விரும்பிய தொகையை உள்ளிடவும்.</span>
-              <span class="lang-en">Select an impact level below or enter your own amount.</span>
+              <span class="lang-ta">கீழே உள்ள உதவிகளில் ஒன்றைக் கிளிக் செய்யவும் அல்லது தொகையை நேரடியாக மாற்றவும்.</span>
+              <span class="lang-en">Click any preset below or type your own contribution amount.</span>
             </p>
           </div>
 
@@ -101,6 +119,57 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
           </div>
         </div>
 
+        <!-- Live Synchronized Contribution Input Box (Inspired by modern charity checkouts) -->
+        <div class="contribution-box" id="contribution-box" data-testid="pledge-summary">
+          <div class="contribution-box-top">
+            <label for="contribution-amount-input" class="contribution-label">
+              <span class="lang-ta">உங்கள் நன்கொடைத் தொகை</span>
+              <span class="lang-en">Your Contribution Amount</span>
+            </label>
+            <span class="contribution-freq-readout" id="summary-frequency">
+              <span class="lang-ta">ஒருமுறை</span>
+              <span class="lang-en">One-Time</span>
+            </span>
+          </div>
+
+          <div class="contribution-input-wrap" id="contribution-input-wrap">
+            <span class="contribution-currency" aria-hidden="true">₹</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="contribution-amount-input"
+              name="contributionAmount"
+              value={defaultTier.amount.toLocaleString('en-IN')}
+              placeholder="1,500"
+              autocomplete="off"
+              aria-describedby="custom-amount-hint custom-amount-error"
+            />
+            <span class="contribution-currency-code t-mono">INR</span>
+          </div>
+
+          <p id="custom-amount-error" class="custom-error" role="alert" hidden></p>
+
+          <div class="contribution-impact-row" aria-live="polite">
+            <div class="contribution-tier-meta">
+              <span class="contribution-tier-title" id="summary-tier-title">
+                <span class="lang-ta">{defaultTier.title.ta}</span>
+                <span class="lang-en">{defaultTier.title.en}</span>
+              </span>
+              <span aria-hidden="true" class="meta-dot">·</span>
+              <span class="contribution-live-val" id="summary-amount">{defaultFormattedAmount}</span>
+            </div>
+            <p class="contribution-tier-impact" id="summary-tier-impact">
+              <span class="lang-ta">{defaultTier.impact.ta}</span>
+              <span class="lang-en">{defaultTier.impact.en}</span>
+            </p>
+            <a href="#payment-desk" class="mobile-jump-pay" id="mobile-jump-pay">
+              <span class="lang-ta"><span data-btn-amount>{defaultFormattedAmount}</span> செலுத்தத் தொடரவும் ↓</span>
+              <span class="lang-en">Continue to pay <span data-btn-amount>{defaultFormattedAmount}</span> ↓</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Preset Giving Tiers -->
         <div class="tier-list" role="group" aria-label="Giving tiers">
           {donate.tiers.map((tier) => {
             const isDefault = tier.id === defaultTier.id;
@@ -138,81 +207,32 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
           })}
         </div>
 
-        <!-- Custom Amount Entry -->
-        <div class="custom-amount-block">
-          <div class="custom-amount-row">
-            <label for="custom-donation-amount" class="custom-label">
-              <span class="lang-ta">அல்லது விரும்பிய தொகையை உள்ளிடவும் (ரூபாய்)</span>
-              <span class="lang-en">Or enter a custom amount (INR)</span>
-            </label>
-            <div class="custom-input-wrap">
-              <span class="currency-prefix" aria-hidden="true">₹</span>
-              <input
-                type="text"
-                inputmode="numeric"
-                id="custom-donation-amount"
-                name="customAmount"
-                placeholder="எ.கா. 2500"
-                data-placeholder-ta="எ.கா. 2500"
-                data-placeholder-en="e.g. 2500"
-                autocomplete="off"
-                aria-describedby="custom-amount-hint custom-amount-error"
-              />
-              <button
-                type="button"
-                id="apply-custom-amount"
-                class="apply-custom-btn"
-              >
-                <span class="lang-ta">பயன்படுத்து</span>
-                <span class="lang-en">Apply</span>
-              </button>
-            </div>
-          </div>
-          <p id="custom-amount-hint" class="custom-hint">
-            <span class="lang-ta">குறைந்தபட்ச நன்கொடை ₹100 · நன்றே செய் பொதுநல அறக்கட்டளைக்கு நேரடியாகச் சேரும்.</span>
-            <span class="lang-en">Minimum contribution ₹100 · Goes directly to Nanre Sei Public Charitable Trust.</span>
-          </p>
-          <p id="custom-amount-error" class="custom-error" role="alert" hidden></p>
-        </div>
+        <p id="custom-amount-hint" class="custom-hint">
+          <span class="lang-ta">குறைந்தபட்ச நன்கொடை ₹100 · நன்றே செய் பொதுநல அறக்கட்டளைக்கு நேரடியாகச் சேரும்.</span>
+          <span class="lang-en">Minimum contribution ₹100 · Goes directly to Nanre Sei Public Charitable Trust.</span>
+        </p>
+      </div>
 
-        <!-- Selected Contribution Ledger -->
-        <div class="pledge-summary" aria-live="polite" data-testid="pledge-summary">
-          <div class="pledge-summary-meta">
-            <span class="pledge-summary-label">
-              <span class="lang-ta">தேர்ந்தெடுக்கப்பட்ட நன்கொடை</span>
-              <span class="lang-en">Selected Contribution</span>
-            </span>
-            <span class="pledge-summary-freq" id="summary-frequency">
-              <span class="lang-ta">ஒருமுறை</span>
-              <span class="lang-en">One-Time</span>
-            </span>
+      <!-- Right Column: Sticky Deep Slate Payment Desk -->
+      <aside id="payment-desk" class="payment-desk" aria-label="Payment instructions" data-reveal>
+        <div class="payment-desk-header">
+          <div class="desk-header-top">
+            <h3 class="desk-heading">
+              <span class="lang-ta">பணம் செலுத்தும் வழிமுறைகள்</span>
+              <span class="lang-en">Payment Instructions</span>
+            </h3>
+            <strong id="payment-selected-amount" class="desk-amount-num">{defaultFormattedAmount}</strong>
           </div>
-          <div class="pledge-summary-main">
-            <span class="pledge-summary-amount" id="summary-amount">{formatINR(defaultTier.amount)}</span>
-            <span class="pledge-summary-sep" aria-hidden="true">·</span>
-            <span class="pledge-summary-tier" id="summary-tier-title">
+          <div class="desk-meta-row" id="payment-selected-meta">
+            <span class="desk-meta-tier">
               <span class="lang-ta">{defaultTier.title.ta}</span>
               <span class="lang-en">{defaultTier.title.en}</span>
             </span>
-          </div>
-          <p class="pledge-summary-impact" id="summary-tier-impact">
-            <span class="lang-ta">{defaultTier.impact.ta}</span>
-            <span class="lang-en">{defaultTier.impact.en}</span>
-          </p>
-        </div>
-      </div>
-
-      <!-- Right Column: Deep Slate Payment Desk -->
-      <aside class="payment-desk" aria-label="Payment instructions" data-reveal>
-        <div class="payment-desk-header">
-          <h3 class="desk-heading">
-            <span class="lang-ta">பணம் செலுத்தும் வழிமுறைகள்</span>
-            <span class="lang-en">Payment Instructions</span>
-          </h3>
-          <div class="payment-amount-line">
-            <span class="lang-ta">செலுத்த வேண்டிய தொகை:</span>
-            <span class="lang-en">Amount to transfer:</span>
-            <strong id="payment-selected-amount" class="desk-amount-num">{formatINR(defaultTier.amount)}</strong>
+            <span aria-hidden="true">·</span>
+            <span class="desk-meta-freq">
+              <span class="lang-ta">ஒருமுறை</span>
+              <span class="lang-en">One-Time</span>
+            </span>
           </div>
         </div>
 
@@ -238,8 +258,8 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
             class="method-tab"
             data-payment-tab="bank"
           >
-            <span class="lang-ta">வங்கி (NEFT / IMPS)</span>
-            <span class="lang-en">Bank Transfer (NEFT/IMPS)</span>
+            <span class="lang-ta">வங்கிப் பரிமாற்றம்</span>
+            <span class="lang-en">Bank Transfer</span>
           </button>
         </div>
 
@@ -247,18 +267,24 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
         <div id="panel-upi" role="tabpanel" aria-labelledby="tab-upi" class="method-panel">
           <div class="upi-grid">
             <div class="qr-box">
-              <img
-                src="/qr.png"
-                alt="UPI QR Code for Nanre Sei Public Charitable Trust"
-                width="164"
-                height="164"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-                class="qr-img"
-              />
+              <div class="qr-plaque">
+                <div class="qr-plaque-head">
+                  <span class="qr-bank-tag">IOB</span>
+                  <span class="qr-upi-tag">BHIM · UPI</span>
+                </div>
+                <img
+                  src={donate.qrImage}
+                  alt="Indian Overseas Bank UPI QR Code for Nanre Sei Public Charitable Trust (nanre1708@iob)"
+                  width="684"
+                  height="684"
+                  loading="lazy"
+                  class="qr-img"
+                />
+                <span class="qr-plaque-id t-mono">{donate.upiId}</span>
+              </div>
               <span class="qr-caption">
-                <span class="lang-ta">GPay, PhonePe அல்லது Paytm மூலம் ஸ்கேன் செய்யவும்</span>
-                <span class="lang-en">Scan with GPay, PhonePe, or Paytm</span>
+                <span class="lang-ta">எந்த UPI செயலி மூலமும் ஸ்கேன் செய்யவும்</span>
+                <span class="lang-en">Scan &amp; pay with any UPI app</span>
               </span>
             </div>
 
@@ -288,71 +314,90 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
                 href={initialUpiHref}
                 class="upi-deep-link"
               >
-                <span class="lang-ta">UPI செயலியில் திறக்கவும்</span>
-                <span class="lang-en">Open in UPI App</span>
+                <span class="lang-ta">UPI செயலியில் <span data-btn-amount>{defaultFormattedAmount}</span> செலுத்தவும்</span>
+                <span class="lang-en">Pay <span data-btn-amount>{defaultFormattedAmount}</span> via UPI App</span>
                 <span aria-hidden="true">→</span>
               </a>
             </div>
           </div>
         </div>
 
-        <!-- Panel 2: Bank Transfer -->
+        <!-- Panel 2: Bank Transfer (Request Account Details via WhatsApp / Email) -->
         <div id="panel-bank" role="tabpanel" aria-labelledby="tab-bank" class="method-panel" hidden>
-          <dl class="bank-dl">
-            <div class="bank-dl-row">
-              <dt>
-                <span class="lang-ta">கணக்கு பெயர்</span>
-                <span class="lang-en">Account Name</span>
-              </dt>
-              <dd>{donate.accountName}</dd>
-            </div>
-            <div class="bank-dl-row">
-              <dt>
-                <span class="lang-ta">கணக்கு எண்</span>
-                <span class="lang-en">Account Number</span>
-              </dt>
-              <dd class="bank-dd-action">
-                <code class="mono-value t-mono">{donate.accountNumber}</code>
+          <div class="bank-request-card">
+            <dl class="bank-dl">
+              <div class="bank-dl-row">
+                <dt>
+                  <span class="lang-ta">கணக்கு பெயர்</span>
+                  <span class="lang-en">Beneficiary</span>
+                </dt>
+                <dd>{donate.accountName}</dd>
+              </div>
+              <div class="bank-dl-row">
+                <dt>
+                  <span class="lang-ta">வங்கி &amp; கிளை</span>
+                  <span class="lang-en">Bank</span>
+                </dt>
+                <dd>
+                  <span class="lang-ta">{donate.bankBranch.ta}</span>
+                  <span class="lang-en">{donate.bankBranch.en}</span>
+                </dd>
+              </div>
+            </dl>
+
+            <p class="bank-request-note">
+              <span class="lang-ta">
+                அறக்கட்டளை வங்கிக் கணக்கின் பாதுகாப்பிற்காக, கணக்கு எண் மற்றும் IFSC விவரங்கள் கோரிக்கையின் பேரில் நேரடியாகப் பகிரப்படும். வங்கி விவரங்களைப் பெற கீழே உள்ள எண்ணிற்கு வாட்ஸ்அப் செய்யவும்.
+              </span>
+              <span class="lang-en">
+                For account security, account number and IFSC details are shared directly upon request. Message us on WhatsApp below to receive the bank transfer details.
+              </span>
+            </p>
+
+            <div class="bank-mobile-wrap">
+              <span class="detail-label">
+                <span class="lang-ta">அறக்கட்டளை வாட்ஸ்அப் / கைபேசி எண்</span>
+                <span class="lang-en">Trust WhatsApp / Mobile Number</span>
+              </span>
+              <div class="upi-id-row">
+                <code class="mono-value t-mono" id="bank-whatsapp-number">{whatsappDisplay}</code>
                 <button
                   type="button"
                   class="copy-inline-btn"
-                  data-copy-value={donate.accountNumber}
-                  aria-label="Copy Account Number"
+                  data-copy-value={whatsappDisplay}
+                  aria-label="Copy WhatsApp mobile number"
                 >
                   <span class="lang-ta">நகலெடு</span>
                   <span class="lang-en">Copy</span>
                 </button>
-              </dd>
+              </div>
             </div>
-            <div class="bank-dl-row">
-              <dt>
-                <span class="lang-ta">IFSC குறியீடு</span>
-                <span class="lang-en">IFSC Code</span>
-              </dt>
-              <dd class="bank-dd-action">
-                <code class="mono-value t-mono">{donate.ifsc}</code>
-                <button
-                  type="button"
-                  class="copy-inline-btn"
-                  data-copy-value={donate.ifsc}
-                  aria-label="Copy IFSC Code"
-                >
-                  <span class="lang-ta">நகலெடு</span>
-                  <span class="lang-en">Copy</span>
-                </button>
-              </dd>
+
+            <div class="bank-request-actions">
+              <a
+                id="whatsapp-bank-btn"
+                href={initialWhatsAppBankHref}
+                target="_blank"
+                rel="noopener"
+                class="bank-wa-cta"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.281.5-.141.172-.297.375-.422.5-.141.141-.297.297-.125.594.172.297.766 1.266 1.641 2.047 1.125 1 2.078 1.313 2.375 1.469.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.688-.141.281.109 1.781.844 2.094 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
+                </svg>
+                <span class="lang-ta">வாட்ஸ்அப்பில் வங்கி விவரம் கேட்கவும் (<span data-btn-amount>{defaultFormattedAmount}</span>) ↗</span>
+                <span class="lang-en">Request Bank Details on WhatsApp (<span data-btn-amount>{defaultFormattedAmount}</span>) ↗</span>
+              </a>
+
+              <a
+                id="email-bank-btn"
+                href={initialBankMailtoHref}
+                class="bank-email-fallback"
+              >
+                <span class="lang-ta">அல்லது {contact.email}-க்கு மின்னஞ்சல் அனுப்பவும் →</span>
+                <span class="lang-en">Or email {contact.email} for bank details →</span>
+              </a>
             </div>
-            <div class="bank-dl-row">
-              <dt>
-                <span class="lang-ta">வங்கி &amp; கிளை</span>
-                <span class="lang-en">Bank &amp; Branch</span>
-              </dt>
-              <dd>
-                <span class="lang-ta">{donate.bankBranch.ta}</span>
-                <span class="lang-en">{donate.bankBranch.en}</span>
-              </dd>
-            </div>
-          </dl>
+          </div>
         </div>
 
         <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite" hidden></div>
@@ -430,20 +475,23 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     buildUpiLink,
     buildReceiptMailto,
     buildWhatsAppReceiptLink,
+    buildWhatsAppBankDetailsLink,
+    buildBankDetailsMailto,
     type GivingFrequency,
   } from '../utils/donation';
 
   const section = document.getElementById('donate');
   if (section) {
-    const upiId = section.dataset.upiId || 'nanresei@upi';
+    const upiId = section.dataset.upiId || 'nanre1708@iob';
     const accountName = section.dataset.accountName || 'Nanre Sei Public Charitable Trust';
     const contactEmail = section.dataset.contactEmail || 'nanreseitrust@gmail.com';
     const contactWhatsapp = section.dataset.contactWhatsapp || '';
 
     const freqButtons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-frequency]'));
     const tierButtons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-tier-id]'));
-    const customInput = section.querySelector<HTMLInputElement>('#custom-donation-amount');
-    const applyCustomBtn = section.querySelector<HTMLButtonElement>('#apply-custom-amount');
+    const amountInput = section.querySelector<HTMLInputElement>('#contribution-amount-input');
+    const contributionBox = section.querySelector<HTMLElement>('#contribution-box');
+    const contributionInputWrap = section.querySelector<HTMLElement>('#contribution-input-wrap');
     const customErrorEl = section.querySelector<HTMLElement>('#custom-amount-error');
 
     const summaryFreqEl = section.querySelector<HTMLElement>('#summary-frequency');
@@ -451,10 +499,14 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     const summaryTierTitleEl = section.querySelector<HTMLElement>('#summary-tier-title');
     const summaryTierImpactEl = section.querySelector<HTMLElement>('#summary-tier-impact');
     const paymentAmountEl = section.querySelector<HTMLElement>('#payment-selected-amount');
+    const paymentMetaEl = section.querySelector<HTMLElement>('#payment-selected-meta');
+    const btnAmountEls = Array.from(section.querySelectorAll<HTMLElement>('[data-btn-amount]'));
 
     const upiPayLink = section.querySelector<HTMLAnchorElement>('#upi-pay-link');
     const emailReceiptBtn = section.querySelector<HTMLAnchorElement>('#email-receipt-btn');
     const whatsappReceiptBtn = section.querySelector<HTMLAnchorElement>('#whatsapp-receipt-btn');
+    const whatsappBankBtn = section.querySelector<HTMLAnchorElement>('#whatsapp-bank-btn');
+    const emailBankBtn = section.querySelector<HTMLAnchorElement>('#email-bank-btn');
 
     const paymentTabs = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-payment-tab]'));
     const panelUpi = section.querySelector<HTMLElement>('#panel-upi');
@@ -487,7 +539,23 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
 
     let displayedAmount = state.amount;
     let amountRafId: number | null = null;
+    let pulseTimeout: number | undefined;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function triggerAmountFlash() {
+      if (prefersReducedMotion) return;
+      contributionInputWrap?.classList.remove('is-updated');
+      paymentAmountEl?.classList.remove('is-updated');
+      // Force reflow to restart animation cleanly when clicking multiple tiers fast
+      void paymentAmountEl?.offsetWidth;
+      contributionInputWrap?.classList.add('is-updated');
+      paymentAmountEl?.classList.add('is-updated');
+      window.clearTimeout(pulseTimeout);
+      pulseTimeout = window.setTimeout(() => {
+        contributionInputWrap?.classList.remove('is-updated');
+        paymentAmountEl?.classList.remove('is-updated');
+      }, 360);
+    }
 
     function animateAmountElements(targetAmount: number) {
       if (amountRafId !== null) {
@@ -495,16 +563,20 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
         amountRafId = null;
       }
 
+      const finalFormatted = formatINR(targetAmount);
+      btnAmountEls.forEach((el) => {
+        el.textContent = finalFormatted;
+      });
+
       if (prefersReducedMotion || displayedAmount === targetAmount) {
         displayedAmount = targetAmount;
-        const formatted = formatINR(targetAmount);
-        if (summaryAmountEl) summaryAmountEl.textContent = formatted;
-        if (paymentAmountEl) paymentAmountEl.textContent = formatted;
+        if (summaryAmountEl) summaryAmountEl.textContent = finalFormatted;
+        if (paymentAmountEl) paymentAmountEl.textContent = finalFormatted;
         return;
       }
 
       const fromAmount = displayedAmount;
-      const duration = 260;
+      const duration = 220;
       const start = performance.now();
 
       function frame(now: number) {
@@ -519,7 +591,6 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
           amountRafId = requestAnimationFrame(frame);
         } else {
           displayedAmount = targetAmount;
-          const finalFormatted = formatINR(targetAmount);
           if (summaryAmountEl) summaryAmountEl.textContent = finalFormatted;
           if (paymentAmountEl) paymentAmountEl.textContent = finalFormatted;
           amountRafId = null;
@@ -529,11 +600,17 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
       amountRafId = requestAnimationFrame(frame);
     }
 
-    function syncUI() {
+    function syncUI(options: { syncInput?: boolean; flash?: boolean } = {}) {
+      const { syncInput = false, flash = false } = options;
       const freqEn = state.frequency === 'monthly' ? 'Monthly' : 'One-Time';
       const freqTa = state.frequency === 'monthly' ? 'மாதாந்திரம்' : 'ஒருமுறை';
 
+      if (syncInput && amountInput) {
+        amountInput.value = state.amount.toLocaleString('en-IN');
+      }
+
       animateAmountElements(state.amount);
+      if (flash) triggerAmountFlash();
 
       if (summaryFreqEl) {
         const enSpan = summaryFreqEl.querySelector('.lang-en');
@@ -554,6 +631,17 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
         const taSpan = summaryTierImpactEl.querySelector('.lang-ta');
         if (enSpan) enSpan.textContent = state.impactEn;
         if (taSpan) taSpan.textContent = state.impactTa;
+      }
+
+      if (paymentMetaEl) {
+        const tierEn = paymentMetaEl.querySelector('.desk-meta-tier .lang-en');
+        const tierTa = paymentMetaEl.querySelector('.desk-meta-tier .lang-ta');
+        const fEn = paymentMetaEl.querySelector('.desk-meta-freq .lang-en');
+        const fTa = paymentMetaEl.querySelector('.desk-meta-freq .lang-ta');
+        if (tierEn) tierEn.textContent = state.tierTitleEn;
+        if (tierTa) tierTa.textContent = state.tierTitleTa;
+        if (fEn) fEn.textContent = freqEn;
+        if (fTa) fTa.textContent = freqTa;
       }
 
       if (upiPayLink) {
@@ -582,6 +670,24 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
           frequency: state.frequency,
         });
       }
+
+      if (whatsappBankBtn && contactWhatsapp) {
+        whatsappBankBtn.href = buildWhatsAppBankDetailsLink({
+          whatsapp: contactWhatsapp,
+          amount: state.amount,
+          tierTitle: state.tierTitleEn,
+          frequency: state.frequency,
+        });
+      }
+
+      if (emailBankBtn) {
+        emailBankBtn.href = buildBankDetailsMailto({
+          email: contactEmail,
+          amount: state.amount,
+          tierTitle: state.tierTitleEn,
+          frequency: state.frequency,
+        });
+      }
     }
 
     function clearCustomError() {
@@ -589,7 +695,8 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
         customErrorEl.hidden = true;
         customErrorEl.innerHTML = '';
       }
-      customInput?.removeAttribute('aria-invalid');
+      amountInput?.removeAttribute('aria-invalid');
+      contributionBox?.classList.remove('has-error');
     }
 
     function showCustomError(errorEn: string, errorTa: string) {
@@ -597,7 +704,8 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
         customErrorEl.innerHTML = `<span class="lang-ta">${errorTa}</span><span class="lang-en">${errorEn}</span>`;
         customErrorEl.hidden = false;
       }
-      customInput?.setAttribute('aria-invalid', 'true');
+      amountInput?.setAttribute('aria-invalid', 'true');
+      contributionBox?.classList.add('has-error');
     }
 
     freqButtons.forEach((btn) => {
@@ -609,7 +717,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
           b.classList.toggle('is-active', active);
           b.setAttribute('aria-pressed', String(active));
         });
-        syncUI();
+        syncUI({ flash: false });
       });
     });
 
@@ -622,7 +730,6 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
         });
 
         clearCustomError();
-        if (customInput) customInput.value = '';
 
         state = {
           ...state,
@@ -632,39 +739,72 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
           impactEn: btn.dataset.tierImpactEn || '',
           impactTa: btn.dataset.tierImpactTa || '',
         };
-        syncUI();
+        syncUI({ syncInput: true, flash: true });
       });
     });
 
-    function applyCustomAmount() {
-      if (!customInput) return;
-      const result = validateCustomAmount(customInput.value);
-      if (!result.valid || result.amount === null) {
-        showCustomError(result.errorEn, result.errorTa);
+    function handleAmountInput(isBlur = false) {
+      if (!amountInput) return;
+      const raw = amountInput.value.trim();
+
+      if (!raw && isBlur) {
+        clearCustomError();
+        amountInput.value = state.amount.toLocaleString('en-IN');
         return;
       }
+
+      const result = validateCustomAmount(raw);
+      if (!result.valid || result.amount === null) {
+        if (raw.length > 0 || isBlur) {
+          showCustomError(result.errorEn, result.errorTa);
+        }
+        return;
+      }
+
       clearCustomError();
+      const matchedBtn = tierButtons.find(
+        (b) => Number(b.dataset.tierAmount) === result.amount
+      );
+
       tierButtons.forEach((b) => {
-        b.classList.remove('is-selected');
-        b.setAttribute('aria-pressed', 'false');
+        const active = b === matchedBtn;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-pressed', String(active));
       });
 
-      state = {
-        ...state,
-        amount: result.amount,
-        tierTitleEn: 'Custom Contribution',
-        tierTitleTa: 'தனிப்பயன் நன்கொடை',
-        impactEn: 'Allocated directly to student mobility, books, tuition, and scholarships in Coimbatore.',
-        impactTa: 'கோயம்புத்தூரில் மாணவர் மிதிவண்டி, புத்தகங்கள், பயிற்சி மற்றும் கல்வி உதவித்தொகைக்கு நேரடியாகப் பயன்படுத்தப்படும்.',
-      };
-      syncUI();
+      if (matchedBtn) {
+        state = {
+          ...state,
+          amount: result.amount,
+          tierTitleEn: matchedBtn.dataset.tierTitleEn || 'General Support',
+          tierTitleTa: matchedBtn.dataset.tierTitleTa || 'பொது ஆதரவு',
+          impactEn: matchedBtn.dataset.tierImpactEn || '',
+          impactTa: matchedBtn.dataset.tierImpactTa || '',
+        };
+      } else {
+        state = {
+          ...state,
+          amount: result.amount,
+          tierTitleEn: 'Custom Contribution',
+          tierTitleTa: 'தனிப்பயன் நன்கொடை',
+          impactEn: 'Allocated directly to student mobility, books, tuition, and scholarships in Coimbatore.',
+          impactTa: 'கோயம்புத்தூரில் மாணவர் மிதிவண்டி, புத்தகங்கள், பயிற்சி மற்றும் கல்வி உதவித்தொகைக்கு நேரடியாகப் பயன்படுத்தப்படும்.',
+        };
+      }
+
+      if (isBlur) {
+        amountInput.value = result.amount.toLocaleString('en-IN');
+      }
+      syncUI({ flash: false });
     }
 
-    applyCustomBtn?.addEventListener('click', applyCustomAmount);
-    customInput?.addEventListener('keydown', (e) => {
+    amountInput?.addEventListener('input', () => handleAmountInput(false));
+    amountInput?.addEventListener('blur', () => handleAmountInput(true));
+    amountInput?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        applyCustomAmount();
+        handleAmountInput(true);
+        amountInput.blur();
       }
     });
 
@@ -718,7 +858,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
 
   .donation-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
     gap: 40px;
     align-items: start;
   }
@@ -733,7 +873,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     flex-wrap: wrap;
   }
 
@@ -775,12 +915,156 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     color: var(--p-action-ink);
   }
 
+  /* Unified Live Contribution Box */
+  .contribution-box {
+    background: var(--p-card);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .contribution-box.has-error {
+    border-color: #b42318;
+  }
+
+  .contribution-box-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .contribution-label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--p-muted);
+  }
+
+  .contribution-freq-readout {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--p-accent);
+  }
+
+  .contribution-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--p-surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-btn);
+    transition: border-color 180ms var(--ease), box-shadow 220ms var(--ease), background-color 220ms var(--ease);
+  }
+
+  .contribution-input-wrap:focus-within {
+    border-color: var(--p-action);
+    background: var(--p-card);
+    box-shadow: 0 0 0 3px rgba(44, 88, 119, 0.14);
+  }
+
+  .contribution-input-wrap.is-updated {
+    border-color: var(--p-accent);
+    box-shadow: 0 0 0 3px rgba(44, 88, 119, 0.18);
+  }
+
+  .contribution-currency {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1;
+    color: var(--p-muted);
+    user-select: none;
+  }
+
+  .contribution-input-wrap input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--p-ink);
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    padding: 2px 0;
+  }
+
+  .contribution-input-wrap input:focus {
+    outline: none;
+  }
+
+  .contribution-currency-code {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--p-muted);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .custom-error {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #b42318;
+    margin-top: 8px;
+  }
+
+  .contribution-impact-row {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .contribution-tier-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .contribution-tier-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--p-ink);
+  }
+
+  .meta-dot {
+    color: var(--p-muted);
+  }
+
+  .contribution-live-val {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--p-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .contribution-tier-impact {
+    font-size: 13.5px;
+    color: var(--p-muted);
+    line-height: 1.55;
+  }
+
+  .mobile-jump-pay {
+    display: none;
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--p-action);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   /* Tiers Matrix */
   .tier-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 24px;
+    gap: 12px;
+    margin-bottom: 14px;
   }
 
   .tier-option {
@@ -788,12 +1072,12 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     background: var(--p-card);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
-    padding: 20px;
+    padding: 18px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
   }
 
   .tier-option:hover {
@@ -803,6 +1087,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
 
   .tier-option.is-selected {
     border-color: var(--p-action);
+    background: var(--p-surface);
     box-shadow: 0 0 0 1px var(--p-action);
   }
 
@@ -815,7 +1100,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
 
   .tier-amount {
     font-family: var(--font-display);
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 400;
     color: var(--p-ink);
     font-variant-numeric: tabular-nums;
@@ -835,204 +1120,85 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
   }
 
   .tier-title {
-    font-size: 15.5px;
+    font-size: 15px;
     font-weight: 500;
     color: var(--p-ink);
     line-height: 1.38;
   }
 
   .tier-impact {
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--p-muted);
-    line-height: 1.58;
-  }
-
-  /* Custom Amount */
-  .custom-amount-block {
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-    margin-bottom: 22px;
-  }
-
-  .custom-amount-row {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .custom-label {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--p-ink);
-  }
-
-  .custom-input-wrap {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  .currency-prefix {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 14px;
-    background: var(--p-surface);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-btn);
-    font-weight: 500;
-    color: var(--p-ink);
-    font-size: 16px;
-  }
-
-  .custom-input-wrap input {
-    flex: 1;
-    min-width: 0;
-    min-height: 48px;
-    padding: 10px 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-btn);
-    background: var(--p-card);
-    color: var(--p-ink);
-    font-size: 16px;
-    font-variant-numeric: tabular-nums;
-    font-family: var(--font-text);
-  }
-
-  .custom-input-wrap input:focus {
-    outline: none;
-    border-color: var(--p-action);
-    box-shadow: 0 0 0 3px rgba(44, 88, 119, 0.14);
-  }
-
-  .apply-custom-btn {
-    padding: 10px 20px;
-    min-height: 48px;
-    border-radius: var(--r-btn);
-    border: 1px solid var(--p-ink);
-    background: var(--p-ink);
-    color: var(--p-bg);
-    font-weight: 500;
-    font-size: 14.5px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
-  }
-
-  .apply-custom-btn:hover {
-    background: var(--p-action);
-    border-color: var(--p-action);
+    line-height: 1.55;
   }
 
   .custom-hint {
     font-size: 13px;
     color: var(--p-muted);
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
-  .custom-error {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: #b42318;
-    margin-top: 8px;
-  }
-
-  /* Pledge Summary */
-  .pledge-summary {
-    background: var(--p-surface);
-    border-radius: var(--r-md);
-    border-top: 1px solid var(--line-strong);
-    padding: 18px 20px;
-  }
-
-  .pledge-summary-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--p-muted);
-    margin-bottom: 6px;
-  }
-
-  .pledge-summary-freq {
-    color: var(--p-accent);
-  }
-
-  .pledge-summary-main {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-
-  .pledge-summary-amount {
-    font-family: var(--font-display);
-    font-size: 24px;
-    font-weight: 400;
-    color: var(--p-accent);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .pledge-summary-sep {
-    color: var(--p-muted);
-  }
-
-  .pledge-summary-tier {
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--p-ink);
-  }
-
-  .pledge-summary-impact {
-    font-size: 14px;
-    color: var(--p-muted);
-    line-height: 1.6;
-  }
-
-  /* Deep Slate Payment Desk */
+  /* Deep Slate Sticky Payment Desk */
   .payment-desk {
     background: var(--p-inv-bg);
     color: var(--p-inv-ink);
     border-radius: var(--r-lg);
-    padding: 32px;
+    padding: 28px 30px;
+    position: sticky;
+    top: 92px;
   }
 
   .payment-desk-header {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line-inv);
+  }
+
+  .desk-header-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
   }
 
   .desk-heading {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 400;
     color: var(--p-inv-ink);
     line-height: 1.3;
-    margin-bottom: 6px;
   }
 
   :global(html[data-lang='ta']) .desk-heading {
     font-weight: 500;
-    font-size: 20px;
-  }
-
-  .payment-amount-line {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 14.5px;
-    color: var(--p-inv-muted);
+    font-size: 19px;
   }
 
   .desk-amount-num {
     font-family: var(--font-display);
     font-variant-numeric: tabular-nums;
     color: var(--p-inv-ink);
-    font-size: 20px;
-    font-weight: 500;
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    transition: transform 200ms var(--ease), color 200ms var(--ease);
+  }
+
+  .desk-amount-num.is-updated {
+    color: #93c5fd;
+    transform: scale(1.04);
+  }
+
+  .desk-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13.5px;
+    color: var(--p-inv-muted);
   }
 
   .method-tabs {
@@ -1042,7 +1208,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     background: var(--p-inv-surface);
     padding: 4px;
     border-radius: var(--r-md);
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
 
   .method-tab {
@@ -1056,6 +1222,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     border-radius: var(--r-sm);
     cursor: pointer;
     text-align: center;
+    white-space: nowrap;
     transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
   }
 
@@ -1074,7 +1241,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
 
   .upi-grid {
     display: grid;
-    grid-template-columns: 164px minmax(0, 1fr);
+    grid-template-columns: 186px minmax(0, 1fr);
     gap: 20px;
     align-items: center;
   }
@@ -1087,13 +1254,55 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     text-align: center;
   }
 
-  .qr-img {
-    width: 160px;
-    height: 160px;
-    object-fit: contain;
-    border-radius: var(--r-md);
-    padding: 8px;
+  .qr-plaque {
+    width: 100%;
+    max-width: 186px;
     background: #ffffff;
+    border-radius: var(--r-md);
+    padding: 10px 10px 9px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .qr-plaque-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 5px;
+    border-bottom: 1px solid rgba(29, 37, 48, 0.12);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--p-ink);
+  }
+
+  .qr-bank-tag {
+    color: var(--p-accent);
+  }
+
+  .qr-upi-tag {
+    color: var(--p-muted);
+  }
+
+  .qr-img {
+    width: 100%;
+    max-width: 158px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    image-rendering: pixelated;
+    display: block;
+  }
+
+  .qr-plaque-id {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--p-ink);
+    line-height: 1.2;
   }
 
   .qr-caption {
@@ -1163,19 +1372,26 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 10px 16px;
-    min-height: 44px;
+    padding: 11px 16px;
+    min-height: 46px;
     border-radius: var(--r-btn);
-    border: 1px solid var(--line-inv);
-    color: var(--p-inv-ink);
+    background: var(--p-inv-ink);
+    color: var(--p-inv-bg);
     font-size: 14px;
     font-weight: 500;
-    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
   }
 
   .upi-deep-link:hover {
-    background: var(--p-inv-ink);
-    color: var(--p-inv-bg);
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  /* Bank Request Panel */
+  .bank-request-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
 
   .bank-dl-row {
@@ -1183,7 +1399,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     justify-content: space-between;
     align-items: center;
     gap: 14px;
-    padding-block: 12px;
+    padding-block: 10px;
     border-bottom: 1px solid var(--line-inv);
   }
 
@@ -1204,12 +1420,61 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     text-align: right;
   }
 
-  .bank-dd-action {
+  .bank-request-note {
+    font-size: 13.5px;
+    color: var(--p-inv-muted);
+    line-height: 1.6;
+  }
+
+  .bank-mobile-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bank-request-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .bank-wa-cta {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
+    justify-content: center;
     flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: var(--r-btn);
+    background: var(--p-inv-ink);
+    color: var(--p-inv-bg);
+    font-weight: 500;
+    font-size: 14px;
+    text-align: center;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+
+  .bank-wa-cta:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  .bank-email-fallback {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-inv-muted);
+    text-align: center;
+    padding: 6px 4px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .bank-email-fallback:hover {
+    color: var(--p-inv-ink);
   }
 
   .copy-feedback {
@@ -1222,7 +1487,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
   .desk-divider {
     border: none;
     border-top: 1px solid var(--line-inv);
-    margin: 24px 0;
+    margin: 22px 0;
   }
 
   .steps-heading {
@@ -1236,16 +1501,16 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
   }
 
   .step-item {
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr);
     gap: 6px;
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--p-inv-muted);
-    line-height: 1.6;
+    line-height: 1.58;
   }
 
   .step-num {
@@ -1266,21 +1531,22 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     flex-wrap: wrap;
     gap: 8px;
     width: 100%;
-    min-height: 48px;
-    padding: 12px 18px;
+    min-height: 46px;
+    padding: 11px 16px;
     border-radius: var(--r-btn);
-    background: var(--p-inv-ink);
-    color: var(--p-inv-bg);
+    border: 1px solid var(--line-inv);
+    background: var(--p-inv-surface);
+    color: var(--p-inv-ink);
     font-weight: 500;
-    font-size: 14.5px;
+    font-size: 14px;
     text-align: center;
     overflow-wrap: anywhere;
-    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
   }
 
   .primary-confirm-btn:hover {
-    opacity: 0.92;
-    transform: translateY(-1px);
+    background: var(--p-inv-ink);
+    color: var(--p-inv-bg);
   }
 
   .secondary-confirm-btn {
@@ -1294,7 +1560,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     border: 1px solid var(--line-inv);
     color: var(--p-inv-ink);
     font-weight: 500;
-    font-size: 14px;
+    font-size: 13.5px;
     text-align: center;
     transition: background-color var(--dur) var(--ease);
   }
@@ -1304,22 +1570,30 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
   }
 
   .tax-footnote {
-    margin-top: 16px;
+    margin-top: 14px;
     font-size: 13px;
     color: #93c5fd;
   }
 
   .trust-footnote {
-    margin-top: 16px;
+    margin-top: 14px;
     font-size: 12.5px;
     color: var(--p-inv-muted);
-    line-height: 1.6;
+    line-height: 1.55;
   }
 
   @media (max-width: 1023px) {
     .donation-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 32px;
+      gap: 28px;
+    }
+
+    .payment-desk {
+      position: static;
+    }
+
+    .mobile-jump-pay {
+      display: inline-block;
     }
   }
 
@@ -1336,6 +1610,14 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .qr-plaque {
+      max-width: 210px;
+    }
+
+    .qr-img {
+      max-width: 182px;
+    }
+
     .method-tabs {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1343,7 +1625,7 @@ const initialWhatsAppHref = buildWhatsAppReceiptLink({
     .bank-dl-row {
       flex-direction: column;
       align-items: flex-start;
-      gap: 6px;
+      gap: 4px;
     }
 
     .bank-dl dd {

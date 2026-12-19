@@ -70,6 +70,24 @@ const { nav, shortName, logo, contact } = siteConfig;
         </button>
       </div>
 
+      <a
+        href={contact.facebook}
+        target="_blank"
+        rel="noopener"
+        class="nav-fb-btn"
+        id="nav-facebook-cta"
+        aria-label="Visit Nanre Sei Trust on Facebook"
+        title="Facebook Page"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="11.5" fill="#1877F2" />
+          <path
+            fill="#FFFFFF"
+            d="M15.72 15.11l.52-3.38h-3.24V9.54c0-.92.45-1.83 1.9-1.83h1.47V4.83s-1.34-.23-2.61-.23c-2.67 0-4.41 1.62-4.41 4.55v2.58H6.38v3.38h2.97v8.18a11.7 11.7 0 0 0 3.65 0v-8.18h2.72z"
+          />
+        </svg>
+      </a>
+
       <a href="#donate" class="btn btn--primary nav-donate" id="nav-donate-btn">
         <span class="lang-ta">{nav.donate.ta}</span>
         <span class="lang-en">{nav.donate.en}</span>
@@ -125,6 +143,18 @@ const { nav, shortName, logo, contact } = siteConfig;
         <span class="lang-ta">நன்கொடை வழங்குங்கள்</span>
         <span class="lang-en">Donate Now</span>
         <span class="btn-arrow" aria-hidden="true">→</span>
+      </a>
+      <a
+        href={contact.facebook}
+        target="_blank"
+        rel="noopener"
+        class="mobile-fb-cta"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z" />
+        </svg>
+        <span class="lang-ta">ஃபேஸ்புக் பக்கம் ↗</span>
+        <span class="lang-en">Follow on Facebook ↗</span>
       </a>
       <p class="mobile-sheet-meta">
         <span>{contact.email}</span>
@@ -387,6 +417,30 @@ const { nav, shortName, logo, contact } = siteConfig;
     font-size: 13px;
   }
 
+  .nav-fb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    padding: 0;
+    flex-shrink: 0;
+    transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  }
+
+  .nav-fb-btn:hover {
+    transform: translateY(-1px) scale(1.06);
+    opacity: 0.92;
+  }
+
+  .nav-fb-btn:focus-visible {
+    outline: 2px solid #1877F2;
+    outline-offset: 2px;
+  }
+
   .nav-donate {
     min-height: 40px;
     padding: 8px 18px;
@@ -472,6 +526,21 @@ const { nav, shortName, logo, contact } = siteConfig;
     width: 100%;
     min-height: 48px;
     font-size: 16px;
+  }
+
+  .mobile-fb-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    border-radius: var(--r-btn);
+    border: 1px solid var(--line-strong);
+    background: var(--p-card);
+    color: var(--p-ink);
+    font-size: 15px;
+    font-weight: 500;
   }
 
   .mobile-sheet-meta {

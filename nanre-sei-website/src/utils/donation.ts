@@ -94,7 +94,7 @@ export function buildReceiptMailto(params: {
     'Donor Name:',
     'Phone Number:',
     'Transaction Reference / UTR:',
-    'Payment Method (UPI / NEFT / IMPS):',
+    'Payment Method (UPI / Bank Transfer):',
     '',
     'Please share the acknowledgement receipt.',
   ].join('\n');
@@ -112,4 +112,44 @@ export function buildWhatsAppReceiptLink(params: {
   const freqLabel = params.frequency === 'monthly' ? 'Monthly' : 'One-Time';
   const text = `Hello Nanre Sei Trust, I have donated ${formatINR(params.amount)} (${freqLabel}) for ${params.tierTitle}. My Transaction ID / UTR is: `;
   return `https://wa.me/${params.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+export function formatWhatsAppDisplay(whatsapp: string): string {
+  const cleaned = whatsapp.trim().replace(/[^0-9Xx+]/g, '');
+  if (/^91[0-9Xx]{10}$/.test(cleaned)) {
+    return `+91 ${cleaned.slice(2, 7)} ${cleaned.slice(7)}`;
+  }
+  return cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
+}
+
+export function buildWhatsAppBankDetailsLink(params: {
+  whatsapp: string;
+  amount: number;
+  tierTitle: string;
+  frequency: GivingFrequency;
+}): string {
+  const freqLabel = params.frequency === 'monthly' ? 'Monthly' : 'One-Time';
+  const text = `Hello Nanre Sei Trust, I would like to contribute ${formatINR(params.amount)} (${freqLabel}) toward ${params.tierTitle} via bank transfer. Could you please share the trust's bank account details?`;
+  return `https://wa.me/${params.whatsapp}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildBankDetailsMailto(params: {
+  email: string;
+  amount: number;
+  tierTitle: string;
+  frequency: GivingFrequency;
+}): string {
+  const freqLabel = params.frequency === 'monthly' ? 'Monthly' : 'One-Time';
+  const amountLabel = formatINR(params.amount);
+  const subject = `Request Bank Account Details — ${amountLabel} (${params.tierTitle})`;
+  const body = [
+    'Dear Nanre Sei Public Charitable Trust,',
+    '',
+    `I would like to contribute ${amountLabel} (${freqLabel}) toward "${params.tierTitle}" via bank transfer.`,
+    'Could you please share the trust bank account number and IFSC details?',
+    '',
+    'Thank you.',
+  ].join('\n');
+  const query = new URLSearchParams({ subject, body });
+  return `mailto:${params.email}?${query.toString()}`;
 }

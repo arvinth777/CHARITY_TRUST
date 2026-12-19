@@ -14,6 +14,10 @@ export default defineConfig({
   vite: {
     server: {
       allowedHosts: true,
+      hmr: false,
+      watch: {
+        ignored: ['**/dist/**', '**/.astro/**'],
+      },
     },
     preview: {
       allowedHosts: true,

@@ -5,7 +5,7 @@
     "nanre-sei-website"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=nanre-sei-website",
+    "dev": "cd nanre-sei-website && ASTRO_TELEMETRY_DISABLED=1 exec $(command -v ./node_modules/.bin/astro || command -v ../node_modules/.bin/astro) dev --host 0.0.0.0 --port 3000",
     "build": "npm run build --workspace=nanre-sei-website && node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('nanre-sei-website/dist','dist',{recursive:true});\"",
     "preview": "npm run preview --workspace=nanre-sei-website",
     "start": "npm run preview --workspace=nanre-sei-website",

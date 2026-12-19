@@ -6,6 +6,9 @@ import {
   buildUpiLink,
   buildReceiptMailto,
   buildWhatsAppReceiptLink,
+  formatWhatsAppDisplay,
+  buildWhatsAppBankDetailsLink,
+  buildBankDetailsMailto,
 } from './donation';
 
 test('formatINR formats Indian currency grouping correctly', () => {
@@ -67,4 +70,35 @@ test('buildWhatsAppReceiptLink encodes contribution details cleanly', () => {
   assert.ok(wa.startsWith('https://wa.me/919XXXXXXXXX?text='));
   assert.ok(decodeURIComponent(wa).includes('₹2,000'));
   assert.ok(decodeURIComponent(wa).includes('Monthly'));
+});
+
+test('formatWhatsAppDisplay formats 91 Indian mobile numbers cleanly', () => {
+  assert.equal(formatWhatsAppDisplay('919876543210'), '+91 98765 43210');
+  assert.equal(formatWhatsAppDisplay('919XXXXXXXXX'), '+91 9XXXX XXXXX');
+});
+
+test('buildWhatsAppBankDetailsLink asks for bank account details with tier and amount', () => {
+  const wa = buildWhatsAppBankDetailsLink({
+    whatsapp: '919876543210',
+    amount: 5000,
+    tierTitle: 'Student Bicycle',
+    frequency: 'one-time',
+  });
+  assert.ok(wa.startsWith('https://wa.me/919876543210?text='));
+  const decoded = decodeURIComponent(wa);
+  assert.ok(decoded.includes('₹5,000'));
+  assert.ok(decoded.includes('Student Bicycle'));
+  assert.ok(decoded.includes('bank account details'));
+});
+
+test('buildBankDetailsMailto builds prefilled email request', () => {
+  const mailto = buildBankDetailsMailto({
+    email: 'nanreseitrust@gmail.com',
+    amount: 1500,
+    tierTitle: 'Evening Tuition Support',
+    frequency: 'one-time',
+  });
+  assert.ok(mailto.startsWith('mailto:nanreseitrust@gmail.com?'));
+  assert.ok(mailto.includes('Request+Bank+Account+Details'));
+  assert.ok(mailto.includes('1%2C500'));
 });

@@ -492,13 +492,12 @@ export const siteConfig = {
   ],
 
   donate: {
-    upiId: 'nanresei@upi',
+    upiId: 'nanre1708@iob',
+    qrImage: '/upi-qr-iob.png',
     accountName: 'Nanre Sei Public Charitable Trust',
-    accountNumber: 'XXXXXXXXXXXX',
-    ifsc: 'XXXXX0000000',
     bankBranch: {
-      ta: 'கோயம்புத்தூர், தமிழ்நாடு',
-      en: 'Coimbatore, Tamil Nadu',
+      ta: 'இந்தியன் ஓவர்சீஸ் வங்கி (IOB), கோயம்புத்தூர், தமிழ்நாடு',
+      en: 'Indian Overseas Bank (IOB), Coimbatore, Tamil Nadu',
     },
     tiers: [
       {
@@ -550,8 +549,8 @@ export const siteConfig = {
       },
       {
         number: '02',
-        ta: 'UPI QR குறியீடு, UPI ஐடி அல்லது வங்கிப் பரிமாற்றம் (NEFT / IMPS) மூலம் தொகையைச் செலுத்தவும்.',
-        en: 'Complete the transfer via UPI QR, UPI ID, or direct NEFT/IMPS bank transfer.',
+        ta: 'UPI QR குறியீடு அல்லது UPI ஐடி மூலம் தொகையைச் செலுத்தவும். வங்கிப் பரிமாற்றத்திற்கு வங்கி விவரங்களை வாட்ஸ்அப்பில் கேட்கவும்.',
+        en: 'Pay via UPI QR or UPI ID, or switch to Bank Transfer to request the trust bank account details on WhatsApp.',
       },
       {
         number: '03',
